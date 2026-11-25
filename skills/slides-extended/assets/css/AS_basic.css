@@ -1016,11 +1016,13 @@ center {
     --as-card-text-body-gap: var(--as-card-content-gap);
     --as-card-first-gap: 0px;
     --as-card-body-list-style: none;
+    --as-card-body-list-indent: 0px;
     --as-card-structure: card-body;
 }
 
 :where(.list-cards) {
     --list-title-font-size: clamp(calc(var(--r-main-font-size) * 1.1), 12cqw, var(--list-item-font-size));
+    --list-title-min-font-size: calc(var(--r-main-font-size) * 1.1);
     --list-title-align: left;
     --list-body-align: left;
     --as-card-content-layout: inline;
@@ -1209,8 +1211,14 @@ center {
     --as-card-marker-radius: 50%;
     --as-card-content-display: block;
 }
-:where(.list-body-markers-native) { --as-card-body-list-style: initial; }
-:where(.list-body-markers-none) { --as-card-body-list-style: none; }
+:where(.list-body-markers-native) {
+    --as-card-body-list-style: initial;
+    --as-card-body-list-indent: 1.15em;
+}
+:where(.list-body-markers-none) {
+    --as-card-body-list-style: none;
+    --as-card-body-list-indent: 0px;
+}
 
 :where(.card-layout-center, .card-layout-side, .card-layout-inline, .card-layout-stack) {
     --as-card-content-align: center;
@@ -1269,6 +1277,14 @@ center {
 :where(.card-marker-normal) { --as-card-marker-scale: 1; }
 
 .reveal .slides .list-cards {
+    &:not(section, ul, ol) {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        align-self: stretch;
+    }
+
     &:is(ul),
     & > ul,
     & > div:not(.header):not(.footer):not(:has(.as-body)) > ul,
@@ -1453,9 +1469,14 @@ center {
                 }
 
                 @container style(--as-card-structure: card-title-body) {
-                    font-size: var(--list-title-font-size);
+                    font-size: clamp(min(var(--list-title-min-font-size), var(--list-title-font-size)), 8.5cqw, var(--list-title-font-size));
                     color: var(--as-card-title, var(--r-main-color2));
                     text-align: var(--list-title-align, center);
+
+                    @supports (text-fit: grow calc(100% * 54px / 33px)) {
+                        font-size: min(var(--list-title-min-font-size), var(--list-title-font-size));
+                        text-fit: grow consistent max(100%, calc(100% * var(--list-title-font-size) / var(--list-title-min-font-size)));
+                    }
                 }
 
                 @container style(--as-card-structure: card-body) {
@@ -1534,11 +1555,16 @@ center {
                 color: var(--as-card-text, var(--r-main-color));
                 text-align: var(--list-body-align, center);
                 list-style-type: var(--as-card-body-list-style, revert);
-                list-style-position: inside;
+                list-style-position: outside;
+
+                @supports (text-fit: grow calc(100% * 54px / 33px)) {
+                    text-fit: none;
+                }
 
                 & > li {
                     display: list-item;
                     margin: 0;
+                    margin-inline-start: var(--as-card-body-list-indent);
                     padding: 0;
                     font-size: inherit;
                     line-height: inherit;
@@ -1618,10 +1644,16 @@ center {
                     }
 
                     @container style(--as-card-structure: card-custom-title-body) {
-                        font-size: var(--list-title-font-size);
+                        font-size: clamp(min(var(--list-title-min-font-size), var(--list-title-font-size)), 8.5cqw, var(--list-title-font-size));
                         color: var(--as-card-title, var(--r-main-color2));
                         text-align: var(--list-title-align, center);
                         list-style-type: none;
+                        margin-inline-start: 0;
+
+                        @supports (text-fit: grow calc(100% * 54px / 33px)) {
+                            font-size: min(var(--list-title-min-font-size), var(--list-title-font-size));
+                            text-fit: grow consistent max(100%, calc(100% * var(--list-title-font-size) / var(--list-title-min-font-size)));
+                        }
 
                         @container style(--as-card-content-layout: side) or style(--as-card-content-layout: inline) or style(--as-card-content-layout: center) or style(--as-card-content-layout: stack) {
                             display: list-item;

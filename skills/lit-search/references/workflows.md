@@ -221,6 +221,7 @@ paperId,title,year,decision,reason,decided_at
 - 摘要不够时确实需要读全文，这是检索流程的一部分，不是越界；
 - 但**下载动作要单独汇报并取得批准**：先出下载计划（条目、域名、URL、目标目录），用户同意后再执行；
 - PMC 有免费全文，优先用 `pmc --sections`，不涉及下载；
+- arXiv 论文先试 HTML：`references/preprints.md` 的「HTML 全文」——有 HTML 版时读网页就够，省掉下载 PDF 与 PDF→Markdown 解析两步；
 - Unpaywall/CORE/arXiv 的 OA 文件在 `references/oa-fulltext.md` 的流程里执行。
 
 ## 15. 常见失败模式

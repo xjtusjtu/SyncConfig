@@ -77,6 +77,8 @@ CORE_API_KEY2=...
 ## 其它全文途径（不属本 skill，但检索时值得先查）
 
 - **PMC**：见 `references/pubmed-pmc.md`（`litsearch.py pmc --sections` 直接拿正文，最省事）
+- **arXiv HTML**：见 `references/preprints.md` 的「HTML 全文」——有 HTML 版时优先读网页；需要落盘为 Markdown 时用 `litsearch.py html2md input.html --out output.md`
+- **PDF → Markdown**：使用独立的 `pdf2md` skill；复杂版式、表格或公式密集的论文改用 `pdf2md` 的 MinerU 后端（需 `MINERU_API_KEY`）/ docling / marker
 - **S2 片段检索**：`litsearch.py snippets` 给出原文片段，用于核对某句话
 - **机构订阅 / 数据库**：本 skill 不涉及
 

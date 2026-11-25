@@ -1,6 +1,6 @@
 ---
 name: lit-search
-description: "多通道学术文献检索与证据核验，统一入口：Semantic Scholar REST（带 API key，适合大批量布尔检索、批量水合元数据、引文滚雪球、Datasets 下载）+ Ai2 Asta MCP（语义检索、标题匹配、引用网络、片段级证据）+ Crossref（免 key，DOI 题录与兜底）+ PubMed/PMC（生物医学题录、MeSH、免费全文）+ OpenAlex（跨学科、聚合统计、OA 状态、引文边、相关文献）+ arXiv/bioRxiv/medRxiv（预印本）+ Unpaywall/CORE（OA 全文，需批准下载）+ NBER 与 SSRN（经济学工作论文）+ OpenCitations（免 key 引用图谱：谁引用了它、它引用了谁）。当用户要求检索/调研文献、做系统综述式检索、批量拉取题录与摘要、追踪引用与互引关系、去重导出 BibTeX/RIS/CSV/Markdown，或提到 Semantic Scholar、S2、Asta、bulk search、PubMed、MeSH、PMC、arXiv、OpenAlex、Unpaywall、NBER、SSRN、文献综述、引文网络时使用。"
+description: "多通道学术文献检索与证据核验，统一入口：Semantic Scholar REST（带 API key，适合大批量布尔检索、批量水合元数据、引文滚雪球、Datasets 下载）+ Ai2 Asta MCP（语义检索、标题匹配、引用网络、片段级证据）+ Crossref（免 key，DOI 题录与兜底）+ PubMed/PMC（生物医学题录、MeSH、免费全文）+ OpenAlex（跨学科、聚合统计、OA 状态、引文边、相关文献）+ arXiv/bioRxiv/medRxiv（预印本，含 HTML 全文）+ arXiv/LaTeXML HTML 转 Markdown（保留 MathML 公式）+ Unpaywall/CORE（OA 全文，需批准下载）+ NBER 与 SSRN（经济学工作论文）+ OpenCitations（免 key 引用图谱：谁引用了它、它引用了谁）。当用户要求检索/调研文献、做系统综述式检索、批量拉取题录与摘要、追踪引用与互引关系、去重导出 BibTeX/RIS/CSV/Markdown，或提到 Semantic Scholar、S2、Asta、bulk search、PubMed、MeSH、PMC、arXiv、HTML 转 Markdown、OpenAlex、Unpaywall、NBER、SSRN、文献综述、引文网络时使用。"
 compatibility: opencode
 ---
 
@@ -15,13 +15,14 @@ compatibility: opencode
 | **Crossref** — `litsearch.py crossref` | 查 DOI 题录、期刊全名与被引数核对、按 ISSN/前缀检索 | **不需要** |
 | **PubMed / PMC** — `litsearch.py pubmed` / `pmc` | 生物医学主题、MeSH 检索、免费全文正文 | 可选 |
 | **OpenAlex** — `litsearch.py openalex` | 跨学科覆盖、期刊/主题聚合、OA 状态、引文边 | 可选 |
-| **预印本** — `litsearch.py arxiv` / `biorxiv` | arXiv、bioRxiv/medRxiv、预印本↔正式版 | **不需要** |
+| **预印本** — `litsearch.py arxiv` / `biorxiv` | arXiv、bioRxiv/medRxiv、预印本↔正式版；arXiv 有 HTML 全文 | **不需要** |
+| **网页全文 → Markdown** — `litsearch.py html2md` | 把已落盘的 arXiv/LaTeXML HTML 转成保留公式的 Markdown | 不需要（可选 `beautifulsoup4`） |
 | **OA / 全文** — `litsearch.py unpaywall` / `core` | OA 状态、PDF 与全文获取（**下载需批准**） | 邮箱 / CORE key |
 | **NBER** — `litsearch.py nber` | 经济学工作论文主源（官方 API，免 key） | **不需要** |
 | **SSRN** — `litsearch.py ssrn` | 社科/经管工作论文（经 OpenAlex + Crossref 索引） | **不需要** |
 | **OpenCitations** — `litsearch.py opencitations` | 引用关系：谁引用了它、它引用了谁、共同被引相似（免 key） | **不需要** |
 
-一句话规则：**要"找全"用 S2；要"找像"或"找证据"用 Asta；S2 停手后补几条用 Crossref；生物医学走 PubMed；跨学科与统计走 OpenAlex；要读正文走 PMC/OA；经济学工作论文走 NBER + SSRN。**
+一句话规则：**要"找全"用 S2；要"找像"或"找证据"用 Asta；S2 停手后补几条用 Crossref；生物医学走 PubMed；跨学科与统计走 OpenAlex；要读正文走 PMC / arXiv HTML / OA；经济学工作论文走 NBER + SSRN。**
 
 
 ## 何时使用
@@ -60,6 +61,9 @@ python scripts/litsearch.py openalex --query "advertising" --limit 20 --no-proxy
 python scripts/litsearch.py opencitations --doi 10.1038/nature12373 --direction citations --limit 20 --no-proxy
 python scripts/litsearch.py nber    --query "advertising firm performance" --limit 20 --no-proxy
 python scripts/litsearch.py ssrn    --query "advertising firm performance" --limit 20 --no-proxy
+
+# 已落盘的 arXiv/LaTeXML HTML → Markdown（本地转换，不发网络请求）
+python scripts/litsearch.py html2md paper.html --out paper.md
 ```
 
 `queries.json`：字符串数组，或带覆盖参数的对象数组。
@@ -84,7 +88,9 @@ python scripts/litsearch.py ssrn    --query "advertising firm performance" --lim
 | 某句话在哪些论文里出现 | **Asta 片段检索** / S2 `snippets` |
 | 要 DOI、期刊全名、被引数 | **Crossref** |
 | 生物医学主题 / MeSH 检索 | **PubMed** |
-| 要读免费正文 | **PMC**（`pmc --sections`） |
+| 要读免费正文 | **PMC**（`pmc --sections`）；arXiv 论文先试 **HTML**（`arxiv.org/html/{id}`，免 PDF 解析） |
+| 已取得 HTML 要转 Markdown | `litsearch.py html2md`（保留 MathML 公式；需 `beautifulsoup4`） |
+| 已取得 PDF 要转 Markdown | 使用独立的 `pdf2md` skill；复杂版式改用 `pdf2md` 的 MinerU 后端 / docling / marker |
 | 跨学科覆盖、期刊/主题统计、OA 状态 | **OpenAlex** |
 | 预印本、预印本↔正式版 | **arXiv / bioRxiv / medRxiv** |
 | 要 PDF / 全文（需批准下载） | **Unpaywall / CORE** |
@@ -115,7 +121,7 @@ python scripts/litsearch.py ssrn    --query "advertising firm performance" --lim
 
 1. **429 即停**：默认遇到 429 立刻停止，不重试、不发后续请求；重跑同命令自动续传。确实要重试才加 `--retry-429`。
 2. **代理**：S2/Crossref/NCBI/OpenAlex 直连加 `--no-proxy`（Windows 注册表代理会报 `ProxyError`）；**传了 `--proxy` 即自动优先于注册表代理**（例如 `--proxy socks5://127.0.0.1:10809`）；Asta 必须先配代理规则 + TUN 模式，否则一律 403；arXiv 直连易 429，走代理可解。
-3. **下载需批准**：Unpaywall/CORE 的 PDF 下载永不隐式执行——先出下载计划，汇报给用户并获批准后，才加 `--confirm-download`。
+3. **下载需批准**：Unpaywall/CORE 的 PDF 下载永不隐式执行——先出下载计划，汇报给用户并获批准后，才加 `--confirm-download`。`html2md` 只转换已经落盘的本地 HTML，不发起下载；PDF 转换由独立的 `pdf2md` skill 负责。
 4. **不编造**：PMID、DOI、作者、刊名、卷期页一律来自实时响应；缺失只告警、不补全。
 5. **多 key 只用于分摊配额**：CORE 的多个 key 轮流使用；401/403 自动换下一个 key，但**429 仍立即停止**，不靠换 key 绕过限流。
 
@@ -155,4 +161,4 @@ python scripts/litsearch.py ssrn    --query "advertising firm performance" --lim
 - `references/journal-identifiers.md` — 常用刊物的 OpenAlex source id 与 Crossref ISSN
 - `references/formats.md` — bib/ris/apa/gbt 导出规则与边界
 - `references/workflows.md` — 检索式设计、深度检索协议、影响力度量、筛选矩阵、抽样质检、复现清单
-- `scripts/` — `s2api.py`（S2 客户端）、`litsearch.py`（CLI）、`crossref.py`、`ncbi.py`、`openalex.py`、`preprints.py`、`oa_fulltext.py`、`nber.py`、`econ_sources.py`、`opencitations.py`、`formats.py`、`asta_client.py`（Asta 脚本侧备用通道）、`selftest.py`（离线自检，不联网，`python scripts/selftest.py`）
+- `scripts/` — `s2api.py`（S2 客户端）、`litsearch.py`（CLI）、`crossref.py`、`ncbi.py`、`openalex.py`、`preprints.py`、`oa_fulltext.py`、`nber.py`、`econ_sources.py`、`opencitations.py`、`formats.py`、`asta_client.py`（Asta 脚本侧备用通道）、`html2md.py`（arXiv/LaTeXML HTML → Markdown）、`selftest.py`（离线自检，不联网，`python scripts/selftest.py`）

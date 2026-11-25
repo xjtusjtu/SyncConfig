@@ -8,7 +8,7 @@ judgement: a trained author may legitimately use the same words.
 
 Findings carry a ``signal`` field: ``strong`` categories justify acting on a
 single sighting, ``weak`` ones need corroboration in the same passage (see
-references/anti-ai-style.md 2.3).
+references/Craft_Anti_AI_Style.md 2.3).
 """
 
 from __future__ import annotations
@@ -133,7 +133,7 @@ P2_RULES = {
 		r"(此外|同时|另外|然而)[，,][^。；;]{0,40}(此外|同时|另外|然而)[，,]"),
 }
 
-# Patterns that justify acting on a single sighting (see anti-ai-style.md 2.3).
+# Patterns that justify acting on a single sighting (see Craft_Anti_AI_Style.md 2.3).
 STRONG_LABELS = {
 	"模糊归因", "绝对化断言", "对话残留", "知识截止声明",
 	"否定对比", "单独成段收束", "格言化表达", "铺垫式开场", "反驳无人异议", "赋予重大意义",

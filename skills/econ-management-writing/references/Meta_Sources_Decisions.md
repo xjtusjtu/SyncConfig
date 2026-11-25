@@ -65,7 +65,7 @@
 
 ## 5. 写作约定文件与读者视角表达（2026-11-02 新增）
 
-本次新增两份规范：[写作约定文件](manuscript-conventions.md) 与 [读者视角表达](reader-facing-expression.md)，并在 SKILL.md 及各章节、局部、全局、证据规范中接入。依据与取舍如下。
+本次新增两份规范：[写作约定文件](Con_Manuscript_Conventions.md) 与 [读者视角表达](Craft_Reader_Facing_Expression.md)，并在 SKILL.md 及各章节、局部、全局、证据规范中接入。依据与取舍如下。
 
 - **项目写作约定文件**：要求论文项目根部存在 `WRITING_CONVENTIONS.md`，集中存放确定性写法（术语、变量与测量、方法与步骤、样本口径、表图引用、符号）。论文遵循约定，不遵循代码工程实现；变量名、列名、函数名、模块名、脚本名不得进正文。约定文件缺失时只报告、不自动创建（用户确认，2026-11-02）；本 skill 仅提供空白模板 `templates/WRITING_CONVENTIONS.md`。
 - **读者视角表达**：默认读者是不了解本研究技术背景的审稿人；步骤按「为什么做—给什么输入—怎样处理—得到什么输出」展开；新术语首次出现先以普通语言释义；不堆叠连续抽象名词；不以大量括号和防御性限定推进正文；专业术语保留但须说明其在本研究中的具体作用。
@@ -75,7 +75,7 @@
 
 ## 6. 学术志 skills 并入（2026-11-08 新增）
 
-本次新增四份规范：[文献综述](literature-review.md)、[标题、摘要与关键词](title-abstract-keywords.md)、[中文期刊规范](zh-journal-conventions.md)、[英文期刊规范](en-journal-conventions.md)。来源与取舍如下。
+本次新增四份规范：[文献综述](Sec_Literature_Review.md)、[标题、摘要与关键词](Sec_Abstract_Title_Keywords.md)、[中文期刊规范](Jnl_Zh_Conventions.md)、[英文期刊规范](Jnl_En_Conventions.md)。来源与取舍如下。
 
 ### 来源与版本
 
@@ -91,8 +91,8 @@
 
 ### 不采用
 
-- **WebSearch 自动检索 + `literature-verifier` 强制核查流程**：本 skill 定位明写“不替代系统文献检索”（见 frontmatter description），且引用归属已有规则（[证据、引用与实质修改](evidence-and-integrity.md) 第 3 节）。仅并入写作知识；文献检索与真实性核查仍由外部流程或作者负责。
-- **`generate_docx.py` 与 Word 生成**：本 skill 不替代排版。排版规格仅以文字记在[英文期刊规范](en-journal-conventions.md) 第 8 节，并显式注明不生成文件。
+- **WebSearch 自动检索 + `literature-verifier` 强制核查流程**：本 skill 定位明写“不替代系统文献检索”（见 frontmatter description），且引用归属已有规则（[证据、引用与实质修改](Con_Evidence_Integrity.md) 第 3 节）。仅并入写作知识；文献检索与真实性核查仍由外部流程或作者负责。
+- **`generate_docx.py` 与 Word 生成**：本 skill 不替代排版。排版规格仅以文字记在[英文期刊规范](Jnl_En_Conventions.md) 第 8 节，并显式注明不生成文件。
 - **`ta-research-AFP` / `ta-research-AFP-auto` 12 检查点协调器**：它们是全流程编排器，会调用上述被剔除的检索与核查能力，且面向 TA 定性研究。
 - **三步硬停止交互**：原 skill 要求标题→摘要→关键词逐轮强制确认；本 skill 改为默认一次交付多方案（与 SKILL.md “不要为了开始修改而逐项询问完整问卷”一致），仅用户明确要求时逐轮。
 
@@ -105,13 +105,19 @@
 - **非学术场景**：`strategy-maker`（企业战略制定）。
 - **学位论文专用**：`phd-literature-review`（约两万字、百科式覆盖，与期刊综述的选文策略相反）。
 
+### 第 12 项补充（2026-11-20）
+
+本轮另按用户逐条复核“理由要不要传达”，结论是**多数已满足，只补 4 处**：稳健性检验由“逐项说明验证什么”改为“整体说明结论在改变设定后依然成立，个别换了方法且有缘由的才说明缘由”（`Sec_Methods` §4、`Sec_Results` §4）；新增“解释的边界”一句，防止把“为什么用这个策略”读成所有设定都要解释（`Sec_Methods` §4）；新增模块安排的理由的落点（`Craft_Section_Paragraph` §1）；`SKILL.md` §5 相应加一条分层检查项。
+
+未新增“哪些要讲理由”的独立章节：现有规范已覆盖，重复成文反而多一份要维护的清单。
+
 ### 验证边界
 
 四份新规范均为写作判断，不由 `scripts/check_protected_fields.py` 验证。篇幅数字（摘要 250～350 字 / 150～200 words）标为经验值，两份语言规范均要求期刊适配时核对该刊最新投稿须知；未对 AMJ、ASQ、SMJ、MISQ、OS、JCR、JMR 逐一核对官方 author guidelines，不将本文件当作投稿要求。
 
 ## 7. K-Dense scientific-agent-skills 并入（2026-11-08 新增）
 
-本次新增两份规范：[表格与图形](tables-and-figures.md)、[期刊政策记录](journal-policy-record.md)，并在 [证据、引用与实质修改](evidence-and-integrity.md)（新增第 6、7 节）、[全局修改](global-editing.md)（G2 新增跳节审计）、[标题、摘要与关键词](title-abstract-keywords.md)（新增镜像与同一分析集规则）以及 SKILL.md 的 description、§2 与 §5 接入。
+本次新增两份规范：[表格与图形](Con_Tables_Figures.md)、[期刊政策记录](Jnl_Policy_Record.md)，并在 [证据、引用与实质修改](Con_Evidence_Integrity.md)（新增第 6、7 节）、[全局修改](Prc_Global_Editing.md)（G2 新增跳节审计）、[标题、摘要与关键词](Sec_Abstract_Title_Keywords.md)（新增镜像与同一分析集规则）以及 SKILL.md 的 description、§2 与 §5 接入。
 
 ### 来源与版本
 
@@ -123,10 +129,10 @@
 ### 采用
 
 - **`scientific-writing/references/writing_principles.md`**：分析类型三分标注（确认性／探索性／描述性）、post hoc 不得改写为预设、数字与单位清单、零与缺失的五种含义不得混用，以及“不为流畅度改精度或加强论断”的否定规则。
-- **`scientific-writing/references/imrad_structure.md`**：仅取其“跳节一致性审计”内核（目标↔结局↔结果↔结论；方法↔结果；摘要↔正文↔表图；注册↔稿件；引用↔参考文献表），**不引入 IMRaD 章节命名**——章节结构仍由 [学科与章节规范](discipline-and-sections.md) 的六类范式与章节任务表决定。
+- **`scientific-writing/references/imrad_structure.md`**：仅取其“跳节一致性审计”内核（目标↔结局↔结果↔结论；方法↔结果；摘要↔正文↔表图；注册↔稿件；引用↔参考文献表），**不引入 IMRaD 章节命名**——章节结构仍由 [论文结构](Str_Paper_Structure.md) 的六类范式与模块地图决定。
 - **`scientific-writing/references/figures_tables.md`**：正文／表／图的形式选择、不得三处重复、表格与图形核查清单、题注自足要求、不得据截图重造数据。
 - **`scientific-writing/references/journal_policies.md`**：带日期的政策快照清单、初投与生产阶段分开、不猜测缺失政策。
-- **`venue-templates/references/venue_writing_styles.md`**：“不设句长／引文密度／近期文献占比／图表数量配额”的立场，以及“we observed”类证据语言的区别；后者已存在于本 skill 的 [局部修改](local-editing.md)，仅作交叉印证。
+- **`venue-templates/references/venue_writing_styles.md`**：“不设句长／引文密度／近期文献占比／图表数量配额”的立场，以及“we observed”类证据语言的区别；后者已存在于本 skill 的 [局部修改](Prc_Local_Editing.md)，仅作交叉印证。
 
 ### 不采用
 
@@ -154,11 +160,11 @@
 
 ### 验证边界
 
-两份新规范为写作判断，不由 `scripts/check_protected_fields.py` 验证。源仓库的 U.S. ／生物医学期刊体例未逐一核对，不将 `journals_formatting.md` 的具体数字当经管期刊要求；`journal-policy-record.md` 本身即要求核对官方须知并记录访问日期，而非提供任何上限值。
+两份新规范为写作判断，不由 `scripts/check_protected_fields.py` 验证。源仓库的 U.S. ／生物医学期刊体例未逐一核对，不将 `journals_formatting.md` 的具体数字当经管期刊要求；`Jnl_Policy_Record.md` 本身即要求核对官方须知并记录访问日期，而非提供任何上限值。
 
 ## 8. 反模板化写作规范并入（2026-11-13 新增）
 
-本次新增一份规范：[反模板化写作](anti-ai-style.md) 与一个只读扫描脚本 `scripts/check_ai_tells.py`，在 SKILL.md 的 description、§1、§2、§3、§5 接入。依据与取舍如下。
+本次新增一份规范：[反模板化写作](Craft_Anti_AI_Style.md) 与一个只读扫描脚本 `scripts/check_ai_tells.py`，在 SKILL.md 的 description、§1、§2、§3、§5 接入。依据与取舍如下。
 
 ### 来源与版本
 
@@ -205,10 +211,10 @@
 
 ### 采用
 
-- **结构性模式 15 条**（[反模板化写作](anti-ai-style.md) §2.1 的 11–19、§2.2 的 20–25）：否定对比、单独成段收束、格言化表达、铺垫式开场、反驳无人异议、破折号当万能连接符、标题后重复首句、段落级三连、对话残留、赋予重大意义、含糊关联、浅层动名词短语、过度限定堆叠、回避简单动词、无主语句式。均按经管论文场景重写为中文识别信号与改法，未复制原文示例。
+- **结构性模式 15 条**（[反模板化写作](Craft_Anti_AI_Style.md) §2.1 的 11–19、§2.2 的 20–25）：否定对比、单独成段收束、格言化表达、铺垫式开场、反驳无人异议、破折号当万能连接符、标题后重复首句、段落级三连、对话残留、赋予重大意义、含糊关联、浅层动名词短语、过度限定堆叠、回避简单动词、无主语句式。均按经管论文场景重写为中文识别信号与改法，未复制原文示例。
 - **强／弱信号分级**（同文件 §2.3）：单条命中不作为证据；强信号出现一次即可动手，弱信号需同现（同一段落或小节内两个以上弱信号，或与任一强信号同现）。落到脚本的 `signal` 字段与 `manual_review_required` 首条。
 - **何时不要动**（同文件 §6.1）：引文／书名／术语／专名内不动、2022-11-30 之前的文本不按 AI 痕迹处理、保留承载作者声音的细节、体裁的合法例外、作者样本与目标期刊风格优先。
-- **事实保全核对**（同文件 §1 第 4 步）：改后逐项核对事实、名称、数字、日期、引文、排序与「两件事同时发生」类主张不得丢改——与既有 [证据与保护规则](evidence-and-integrity.md) 同向，写成流程的一步而非新规则。
+- **事实保全核对**（同文件 §1 第 4 步）：改后逐项核对事实、名称、数字、日期、引文、排序与「两件事同时发生」类主张不得丢改——与既有 [证据与保护规则](Con_Evidence_Integrity.md) 同向，写成流程的一步而非新规则。
 - **改写而非打补丁**：不逐词替换，句子仍别扭时重写它所在的段落，句长要有变化。
 - **脚本新增检测**：`scripts/check_ai_tells.py` 的 P1 增加 8 类（否定对比、格言化表达、铺垫式开场、反驳无人异议、赋予重大意义、含糊关联、浅层动名词短语、回避简单动词），P2 增加 1 类（无主语句式）与 5 项结构检测（单独成段收束、限定词堆叠、装饰性标题、破折号作连接符、标题后重复首句）；原 P2「否定排比」升级为 P1「否定对比」并合并「不是 X 而是 Y／不仅仅是 X 更是 Y／跨句拆分」三种构式。
 
@@ -227,3 +233,92 @@
 - 模式清单为人工改写，**未做检出率／误报率评测**；脚本的每条命中都需人工判断，词面命中不等于问题（§2.3、§6.1）。
 - 本次只扩充规范与扫描脚本，未改动 SKILL.md 的其他条款；§16 自检清单已同步新增类别。
 - 上游仍在迭代（2026-11-10 仍有提交），本 skill 只固定引用 v4.0.0 的模式集。
+
+## 10. references 分层重构（2026-11-20 新增）
+
+本次把原 14 个平铺文件重排为 21 个**带层级前缀的扁平文件**，并把 SKILL.md 的加载机制从单一模式表改为**任务类型 × 目标层级**双轴。改动依据与取舍如下。
+
+### 旧→新映射
+
+| 旧文件 | 新文件 | 处理 |
+|---|---|---|
+| `discipline-and-sections.md` | `Str_Paper_Structure.md`（重写）＋ `Sec_Introduction.md` ＋ 各 `Sec_*.md` | 溶解：§1 范式与 §2 模块地图 → 结构层；§2.1 引言缺口、§3／§3.1 贡献表达 → 引言层；§2 表各节任务与偏差 → 各节文件；§4 语言与长度 → 语言与期刊层 |
+| `title-abstract-keywords.md` | `Sec_Abstract_Title_Keywords.md` | 改名；补"张力型标题角度"与"关键词不写研究内部自造分类词"两条 |
+| `literature-review.md` | `Sec_Literature_Review.md` | 改名；§7 增加"本节讲文献综述节的知识空白，引言的缺口见 `Sec_Introduction.md`"的范围限定 |
+| `reader-facing-expression.md` | `Craft_Reader_Facing_Expression.md` | 改名；保留第 3 节「术语的使用规范」 |
+| `anti-ai-style.md` | `Craft_Anti_AI_Style.md` | 改名；文件头补"本文件是表达层的下级话题" |
+| `evidence-and-integrity.md` | `Con_Evidence_Integrity.md` | 改名，内容不变 |
+| `manuscript-conventions.md` | `Con_Manuscript_Conventions.md` | 改名，内容不变 |
+| `tables-and-figures.md` | `Con_Tables_Figures.md` | 改名，内容不变 |
+| `global-editing.md` | `Prc_Global_Editing.md` | 改名，内容不变 |
+| `local-editing.md` | `Prc_Local_Editing.md` | 改名，内容不变 |
+| `en-journal-conventions.md` | `Jnl_En_Conventions.md` | 改名，内容不变 |
+| `zh-journal-conventions.md` | `Jnl_Zh_Conventions.md` | 改名，内容不变 |
+| `journal-policy-record.md` | `Jnl_Policy_Record.md` | 改名，内容不变 |
+| `sources-and-decisions.md` | `Meta_Sources_Decisions.md` | 改名，补本节 |
+
+新增：`Str_Paper_Structure.md`、`Sec_Introduction.md`、`Sec_Theory_Hypotheses.md`、`Sec_Methods.md`、`Sec_Results.md`、`Sec_Discussion.md`、`Sec_Conclusion.md`、`Craft_Section_Paragraph.md`。
+
+### 结构层的外部来源（本次引入，逐条核验）
+
+核验方式：Crossref API（`api.crossref.org/works/<DOI>`）逐条解析标题、作者、刊名、卷期页码与出版年；无法解析或查不到记录的一律不采用。
+
+**采用**（6 条）：
+
+| 来源 | 用途 |
+|---|---|
+| Colquitt, J. A., & George, G. (2011). Publishing in *AMJ*—Part 1: Topic Choice. *Academy of Management Journal*, 54(3), 432–435. doi:10.5465/amj.2011.61965960 | 选题是结构的第一道关 |
+| Bono, J., & McNamara, G. (2011). Publishing in *AMJ*—Part 2: Research Design. *Academy of Management Journal*, 54(4), 657–660. doi:10.5465/amj.2011.64869103 | 研究设计与方法模块 |
+| Grant, A., & Pollock, T. (2011). Publishing in *AMJ*—Part 3: Setting the Hook. *Academy of Management Journal*, 54(5), 873–879. doi:10.5465/amj.2011.4000 | 引言开头（节首功能） |
+| Sparrowe, R., & Mayer, K. (2011). Publishing in *AMJ*—Part 4: Grounding Hypotheses. *Academy of Management Journal*, 54(6), 1098–1102. doi:10.5465/amj.2011.4001 | 理论模块 |
+| Lange, D., & Pfarrer, M. (2017). Editors’ Comments: Sense and Structure—The Core Building Blocks of an *AMR* Article. *Academy of Management Review*, 42(3), 407–416. doi:10.5465/amr.2016.0225 | 文章的基本构件 |
+| Booth, W. C., Colomb, G. G., Williams, J. M., & Bizup, J. (2016). *The Craft of Research* (4th ed.). University of Chicago Press. | 论证结构（主张—理由—证据—限定） |
+
+**未采用**（核验不通过，按规则不写入 skill）：
+
+- Gerhart, B. M., & Rynes, S. L. (1994). The Management Review Article: Its Structure and Its Function. — Crossref 检索不到该条记录，无法核验卷期页码，**不引用**。
+- Podolny, J. M., & Baron, J. N. (2011). How to Write a Management Review. — 未检索到该条，**不引用**。
+- Swales, J. M., & Feak, C. (2009). *English for Research Purposes: Analysis and Practice*. Cambridge University Press.（CARS 引言模型）— 拟用 DOI `10.1017/CBO9781139511628` 返回 404，无法核验，**不引用**；引言四步改由本 skill 自撰表述。
+
+**验证边界**：以上来源只做了**出版信息级核验**（标题、作者、刊名、卷期页码、年份、DOI），未做全文精读；skill 只使用它们在"模块职责与检查点"层面的内容，引用深度以元数据与摘要为限。凡涉及具体措辞、篇幅或体例要求的，仍以期刊官方须知为准（见 `Jnl_Policy_Record.md`）。
+
+### 未改动的既有立场
+
+- **段落首句不强制中心句**：第 8 节"不采纳'段落首句必须中心句'的硬性要求"的结论继续有效。`Craft_Section_Paragraph.md` 改以"常见功能（主题句／动作句／过渡句）＋诊断问句"呈现，不设必检项；`Prc_Local_Editing.md` 的"不强制所有段落都以结论开头"保持原样。
+- **不设句长、句数、字数与段数配额**的立场在重构后保持一致。
+- **模板与范例是参考、不是填空题**的通则写入 SKILL.md §2.3。
+- 两个检查脚本（`check_ai_tells.py`、`check_protected_fields.py`）的判定逻辑未动，只更新了其中引用的文件路径。
+
+## 11. 规则去表面化修订（2026-11-20 新增）
+
+本轮据一份审稿修订稿反查本 skill，暴露出新增内容里有一批**只描述操作形式、不构成真实约束**的条目（把某篇稿件的做法升格成了通用规范）。已按下表逐条处理。
+
+| 条目 | 原写法 | 处理 |
+|---|---|---|
+| 引言缺口分类 | 缺口二分表（实证=实践／理论=理论） | 改为**通用要求 + 按类型定**：新增"缺口要显式命名成一句可判定的对照"；第三类（提出新测量时另有一条表征缺口）标为**条件项**，不是实证文章的通用必备 |
+| 引言四步 | "四件事都要在" | 改为"多数情况下的骨架，不是必备清单"；第四步对理论稿改述 |
+| our work | "分几步"无条件 | 加适用范围：仅多步骤实证研究需要 |
+| 段首句 / 段末 | 三类功能 / 两类收法（分类枚举） | 删除枚举，改为目的式表述；保留诊断问句 |
+| 节首 | "承担三种功能之一" | 改为目的式："这一节要让读者能判断什么" |
+| 节首禁区 | "不该出现：节首讲历史" | 改为"通常不属于节首；本节正是引入该背景时另当别论" |
+| 方法节 / 结果节节首 | 模板句（"本节利用 X 考察 Y"） | 降级为可选手法，前置目的（判断可信度／核对主张）；删模板句 |
+| 方法节 | "细节一律往后放" | 改为"通常" |
+| 方法节必备项 | 识别或估计策略列为必须有 | 条件化：识别稿 / 预测或测量导向稿分别对应 |
+| 结构变体表 / 贡献类型表 | 写成通行分类法 | 标注为 skill 自撰的示例性说明与启发式参考 |
+| 标题角度 | 新增"张力型"与来源给定的四种并列 | 标为可选角度并注明来自单篇改写、无通行依据 |
+| 自造术语数量 | "自造一个是常态，再造两个三个记不住" | 去掉数字暗示，改为判断依据 |
+| our work 篇幅 | "一般三句到一段" | 删除（无依据的经验值） |
+| 原有表述 | "用读者能判断的说法替代只有实现者熟悉的说法"（读者视角表达 §1） | 经复核**保留原样**：属 skill 既有文本，不在本次修订范围 |
+
+### 两条新写入的元规则
+
+- **从审阅痕迹提取规则时，问"这次修改达成了什么论证目的"，不问"结构上发生了什么操作"**（写在 [Prc_Global_Editing.md](Prc_Global_Editing.md) 的"结构修改的尺度"处）。
+- **规则要带条件**（写在 [Str_Paper_Structure.md](Str_Paper_Structure.md) 第 6 节）：本 skill 的规范分"与论文类型无关的硬要求"与"只适用于特定稿件"两类，套用前先判断本文属于哪一类。
+
+### 边界
+
+本轮修订未涉及其他 skill，也未建立任何跨 skill 引用；第 11 节所说的"审阅修订稿"仅作为本 skill 自身的校对输入。
+
+### 验证边界
+
+第 11 节涉及的是写作判断，不由 `scripts/check_protected_fields.py` 验证；这些条目也未经独立代理前向测试或真实论文效果评估。

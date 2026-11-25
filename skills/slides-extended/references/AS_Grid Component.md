@@ -105,6 +105,8 @@ Bottom
 
 格式：`width style color`
 
+⚠️ 没有 border-width 的直接属性，要想只设置 border-width，必须写成 `style="border-width: 5px; border-style: solid; border-color: transparent;"`。
+
 ### Animation `animate`
 
 类型：`fadeIn` / `fadeOut` / `slideRightIn` / `slideLeftIn` / `slideUpIn` / `slideDownIn` / `scaleUp` / `scaleDown` 等

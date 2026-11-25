@@ -37,6 +37,43 @@ arXiv 的 `cat:` 过滤**并不总是严格生效**，可能混进其它学科�
 python scripts/litsearch.py arxiv --query 'all:econ' --categories econ.GN --strict-category --limit 50
 ```
 
+### HTML 全文（免 PDF 解析）
+
+读 arXiv 全文时**先试 HTML 版，不要直接从 PDF 入手**——HTML 是网页，取下来就是干净的结构化正文（标题/摘要/章节/公式/参考文献都在 DOM 里），不需要 MinerU/docling 这类 PDF 解析器。
+
+| 形态 | URL | 说明 |
+|---|---|---|
+| 官方 HTML Papers | `https://arxiv.org/html/{id}` 或 `https://arxiv.org/html/{id}v{n}` | 主张量；带 `v{n}` 锁定版本，不带则跳最新版 |
+| ar5iv 镜像 | `https://ar5iv.labs.arxiv.org/html/{id}` | LaTeXML 转换的旧服务，官方 HTML 缺失时兜底 |
+| 摘要页入口 | `https://arxiv.org/abs/{id}` | 有 HTML 版时页面上会出现 HTML 链接（在 PDF 下载链接下方） |
+
+ID 形态两种都要支持：新版 `2401.00001`、旧版 `hep-th/9901001`。
+
+**覆盖与失败处理**（实测 2026-11-20）：
+
+- arXiv 自 2023 年底起对所有新的 TeX/LaTeX 投稿提供 HTML，并持续回填历史论文，实测 2001/2005/2012/2015 年的老论文大多已有 HTML；
+- 但**不是全覆盖**：缺 HTML 时返回 **404**（不是空页面）。拿到 404 就依次退 `ar5iv` → PDF；
+- 转换由 LaTeXML 完成，`\newcommand` 宏、自定义环境、部分 TikZ/表格会转坏或丢内容，**公式与关键表格要回 PDF 核对**；
+- 与引用一致性：HTML 默认指向最新版，若引用的是某个具体版本，URL 里带上 `v{n}`。
+
+```bash
+# 只是读：直接取网页（等同 PMC 正文，不落盘就不算下载）
+curl -sL https://arxiv.org/html/2401.00001v1 -o /tmp/p.html
+
+# 已落盘的 HTML → Markdown：保留标题、列表、表格与 MathML 公式
+python scripts/litsearch.py html2md /tmp/p.html --out /tmp/p.md
+```
+
+`html2md` 需要可选依赖 `beautifulsoup4`：
+
+```bash
+python -m pip install beautifulsoup4
+```
+
+它只转换本地文件，不发网络请求。网页抓取本身仍按下载流程处理：若 HTML 需要落盘，先出计划并获得批准。
+
+抓取同样受 429 影响（出口 IP 被限时 HTML 也会失败），处理方式与下面的 PDF 一致。
+
 ### PDF 下载
 
 arXiv 全文免费开放，PDF 直链规律为 `https://arxiv.org/pdf/{id}`。下载同样走「先出计划、获批准再执行」：

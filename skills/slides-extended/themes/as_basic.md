@@ -245,6 +245,16 @@ Combine with §13 fancy list classes (`fglass`, `fancy-ol-sq`, `fancy-ol-ci`) fo
 
 Reference: [css_AS_任何内容服从两列网格布局.md](../references/css_AS_任何内容服从两列网格布局.md).
 
+### Card title fitting
+
+`list-cards` 的 `card-title-body` 与 `card-custom-title-body` 标题默认在可读下限和原字号之间适配文字长度：能放下时保留较大字号，空间不足时缩小，到下限后仍放不下才换行。默认正文字号为 30px 时，标题下限为 33px，上限为 54px。
+
+`--list-title-min-font-size` 控制标题下限，默认是正文字号的 1.1 倍；现有 `--list-title-font-size` 控制标题上限。可在页面或卡片块的 `style` 中覆盖这两个变量。正文继续使用 `--list-body-font-size`，不会跟着标题缩放；自定义符号的字号也保持原有设置。
+
+支持原生 `text-fit` 的内核按文字实际长度适配，无需 JavaScript；不支持时回退为卡片宽度驱动的有界字号，此时不会逐个测量标题长度。两种路径都保留下限和正常换行。
+
+`list-body-markers-native` 保留正文的原生无序或有序标记，并使用悬挂缩进：续行与首行文字对齐，不回到项目符号左侧；带段落和嵌套的列表同样适用。默认隐藏正文标记时不增加这段缩进。
+
 ### List card grid
 
 CSS source: `../assets/css/AS_basic.css` lines ~714–1166. Demo → [showcase/AS_Basic Showcase.md](../showcase/AS_Basic%20Showcase.md) §卡片矩阵.

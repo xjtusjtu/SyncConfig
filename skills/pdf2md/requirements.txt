@@ -1,0 +1,4 @@
+# 本地抽取后端（scripts/pdf2md.py）需要 PyMuPDF。
+# MinerU 云端后端（scripts/mineru_convert.py）只用标准库，无需额外依赖，
+# 但需要在环境变量或 .env 中提供 MINERU_API_KEY。
+pymupdf>=1.24

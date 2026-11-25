@@ -15,6 +15,7 @@ import ncbi
 import preprints
 import s2api
 import oa_fulltext
+import html2md
 
 fails = []
 
@@ -272,6 +273,25 @@ oa_client.core_api_keys = ["k1", "k2"]
 oa_client._core_cursor = 0
 seq = [oa_client._next_core_key() for _ in range(4)]
 check("key 轮转交替", seq == ["k1", "k2", "k1", "k2"], seq)
+
+print("[18] HTML/LaTeXML → Markdown（可选依赖）")
+html_sample = """<article><h1>Test Paper</h1><h2>Method</h2>
+<p>See <a href="https://example.org">source</a> and <strong>result</strong>.</p>
+<math display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow>
+<annotation encoding="application/x-tex">x = 1</annotation></semantics></math>
+<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>
+</article>"""
+try:
+    html_md = html2md.html_to_markdown(html_sample)
+except html2md.HtmlToMarkdownError as exc:
+    print("  skip   %s" % exc)
+else:
+    check("html 标题", "# Test Paper" in html_md, html_md)
+    check("html 二级标题", "## Method" in html_md, html_md)
+    check("html 链接", "[source](https://example.org)" in html_md, html_md)
+    check("html 强调", "**result**" in html_md, html_md)
+    check("html 行间公式", "$$\nx = 1\n$$" in html_md, html_md)
+    check("html 表格", "| A | B |" in html_md, html_md)
 
 print()
 if fails:

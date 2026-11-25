@@ -2,7 +2,7 @@
 
 > 本文件存放本项目论文的**确定性写作约定**。论文正文遵循本文件，不遵循代码或工程实现。
 > 每节先给示例占位，使用时替换为项目实际内容；不适用的节可删除。
-> 用法与边界见 skill 的 `references/manuscript-conventions.md` 与 `references/reader-facing-expression.md`。
+> 用法与边界见 skill 的 `references/Con_Manuscript_Conventions.md` 与 `references/Craft_Reader_Facing_Expression.md`。
 
 ## 1. 术语与构念
 

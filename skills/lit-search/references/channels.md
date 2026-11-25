@@ -71,7 +71,7 @@ S2 **没有 key 也能用**（匿名共享池），只是限流概率高，适�
 | `research-lookup` | 实时网页/学术检索（Parallel / Perplexity，非结构化索引） | 需各自 key |
 | `paper-analysis` | 单篇论文的深度阅读与批判（非检索） | 不需要 |
 | ASReview / prismAId | 数千条摘要的 PRISMA 主动学习筛选 | 筛选环节 |
-| MinerU / docling / marker | PDF → Markdown（喂给 LLM 读全文） | 全文解析 |
+| `pdf2md` skill / MinerU / docling / marker | PDF → Markdown（喂给 LLM 读全文） | 全文解析：轻量本地转换用独立 `pdf2md` skill；复杂版式用 `pdf2md` 的 MinerU 后端 / docling / marker；arXiv 论文先试 HTML 版并用 `litsearch.py html2md`（见 `references/preprints.md`） |
 | PaperQA2 | 对一批 PDF 做带引证的问答 | 全文问答 |
 | `paper-search-mcp` / `arxiv-mcp-server` | 想在 Claude/Cursor 里以 MCP 方式查文献 | MCP 接入 |
 | `scholarly` / `pyalex` | 需要 Python 库直连 Google Scholar / OpenAlex | 本 skill 已内置 OpenAlex，GS 不建议 |

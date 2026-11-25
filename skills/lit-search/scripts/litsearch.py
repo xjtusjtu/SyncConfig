@@ -9,6 +9,7 @@
   expand     引文滚雪球（citations / references，BFS）
   dedup      去重 + 规则筛选，输出 CSV / JSONL
   export     导出 Markdown / CSV / JSONL / BibTeX / RIS / APA / GB-T 7714
+  html2md    HTML（重点是 arXiv/LaTeXML）→ Markdown，保留 MathML 公式
   datasets   列出 Semantic Scholar Datasets 与下载链接
   snippets   片段检索（S2 snippet search）
   crossref   Crossref 检索（免 key，支持 --journal ISSN / --prefix 前缀）
@@ -610,6 +611,28 @@ def _ensure_citation_styles(args, rows):
     except s2api.S2Error as exc:
         print("[warn] citationStyles 补齐失败，改用极简生成器：%s" % exc, file=sys.stderr)
     return rows
+
+
+def cmd_html2md(args):
+    """把已经落盘的 HTML 全文转换成 Markdown；不发起网络请求。"""
+    try:
+        import html2md
+    except ImportError:
+        print("缺少 HTML 转换依赖：python -m pip install beautifulsoup4", file=sys.stderr)
+        return 3
+
+    try:
+        with open(args.input, "r", encoding="utf-8", errors="ignore") as handle:
+            html = handle.read()
+        markdown = html2md.html_to_markdown(html)
+        with open(args.out, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(markdown)
+    except (html2md.HtmlToMarkdownError, OSError) as exc:
+        print("HTML 转换失败：%s" % exc, file=sys.stderr)
+        return 1
+
+    print("HTML → Markdown：%s -> %s  (%d chars)" % (args.input, args.out, len(markdown)))
+    return 0
 
 
 def cmd_export(args):
@@ -1386,6 +1409,11 @@ def build_parser():
     p.add_argument("--limit", type=int, default=50, help="md 表格行数")
     p.add_argument("--details", type=int, default=10, help="md 详情条数")
     p.set_defaults(func=cmd_export)
+
+    p = sub.add_parser("html2md", help="HTML（arXiv/LaTeXML）转 Markdown")
+    p.add_argument("input", help="本地 HTML 文件")
+    p.add_argument("--out", required=True, help="输出 Markdown 文件")
+    p.set_defaults(func=cmd_html2md)
 
     p = sub.add_parser("datasets", help="Datasets 列表与下载")
     add_common(p)
