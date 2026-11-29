@@ -10,8 +10,10 @@ from collections import Counter
 from pathlib import Path
 
 
+# Left boundary excludes ASCII word characters only. Python 3's \w also matches CJK,
+# so (?<![\w]) would drop every number glued to Chinese text (e.g. 提高10%).
 NUMBER = re.compile(
-	r"(?<![\w])[-+−]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
+	r"(?<![A-Za-z0-9_.])[-+−]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
 	r"(?:[eE][-+]?\d+)?(?:\\?%|％)?"
 )
 CITATION = re.compile(

@@ -320,6 +320,8 @@ def to_gbt(records):
     """GB/T 7714-2015 顺序编码制参考文献表。
 
     返回 (text, warnings)：warnings 列出缺失字段的条目编号，绝不编造。
+    类型差异：[C]//会议录名；[M]/[R] 出版地: 出版者；[D] 所在地: 授予单位；
+    [Z/OL] 平台 + 获取路径。缺出版地/所在地时只告警，不猜地名。
     """
     lines = []
     warnings = []
@@ -331,16 +333,14 @@ def to_gbt(records):
         year = rec.get("year") or ""
         venue = rec.get("venue") or ""
         doi = _doi(rec)
-
-        if chinese:
-            head = "%s. %s[%s]. " % (authors, title, marker)
-        else:
-            head = "%s. %s[%s]. " % (authors, title, marker)
+        # 出版地只取数据源给的字段（Crossref 的 publisher-location / 记录自带 city），没有就留空
+        place = (rec.get("publisherLocation") or rec.get("city") or "").strip()
+        head = "%s. %s[%s]" % (authors, title, marker)
 
         if marker == "J":
             tail = ""
             if venue:
-                tail += venue
+                tail += ". %s" % venue
             else:
                 warnings.append("[%d] 缺少刊名" % idx)
             if year:
@@ -356,34 +356,78 @@ def to_gbt(records):
             if doi:
                 tail += ". DOI: %s" % doi
             body = head + tail + "."
-        elif marker in ("C", "M", "D", "R"):
-            body = head
+
+        elif marker == "C":
+            # 会议论文：[C]//会议录名, 年: 页码.
+            tail = ""
             if venue:
-                body += venue
+                tail += "//%s" % venue
+            else:
+                warnings.append("[%d] 会议论文缺少会议录名" % idx)
             if year:
-                body += ", %s" % year
-            if marker == "D" and not venue:
-                warnings.append("[%d] 学位论文缺少授予单位" % idx)
-            if marker == "M" and not venue:
-                warnings.append("[%d] 专著缺少出版者" % idx)
+                tail += ", %s" % year
+            else:
+                warnings.append("[%d] 缺少年份" % idx)
+            if rec.get("pages"):
+                tail += ": %s" % rec["pages"]
             if doi:
-                body += ". DOI: %s" % doi
-            body += "."
-        else:  # Z/OL 等
-            body = head
-            if venue:
-                body += venue
+                tail += ". DOI: %s" % doi
+            body = head + tail + "."
+
+        elif marker in ("M", "R"):
+            # 专著/报告：出版地: 出版者, 年.
+            publisher = (rec.get("publisher") or venue or "").strip()
+            tail = ""
+            if place and publisher:
+                tail += ". %s: %s" % (place, publisher)
+            elif publisher:
+                tail += ". %s" % publisher
+                warnings.append("[%d] 缺少出版地" % idx)
+            else:
+                warnings.append("[%d] 缺少出版者" % idx)
             if year:
-                body += ", %s" % year
+                tail += ", %s" % year
+            else:
+                warnings.append("[%d] 缺少年份" % idx)
+            if doi:
+                tail += ". DOI: %s" % doi
+            body = head + tail + "."
+
+        elif marker == "D":
+            # 学位论文：所在地: 授予单位, 年.
+            inst = (venue or rec.get("publisher") or "").strip()
+            tail = ""
+            if place and inst:
+                tail += ". %s: %s" % (place, inst)
+            elif inst:
+                tail += ". %s" % inst
+                warnings.append("[%d] 学位论文缺少所在地" % idx)
+            else:
+                warnings.append("[%d] 学位论文缺少授予单位" % idx)
+            if year:
+                tail += ", %s" % year
+            else:
+                warnings.append("[%d] 缺少年份" % idx)
+            if doi:
+                tail += ". DOI: %s" % doi
+            body = head + tail + "."
+
+        else:  # Z/OL 等
+            tail = ""
+            if venue:
+                tail += ". %s" % venue
+            if year:
+                tail += ", %s" % year
             if rec.get("url"):
-                body += ". %s" % rec["url"]
+                tail += ". %s" % rec["url"]
             else:
                 warnings.append("[%d] 预印本缺少获取路径" % idx)
             if doi:
-                body += ". DOI: %s" % doi
-            body += "."
+                tail += ". DOI: %s" % doi
+            body = head + tail + "."
+
         lines.append("%d. %s" % (idx, body))
-    return ("\n".join(lines) + ("\n" if lines else ""), warnings)
+    return (chr(10).join(lines) + (chr(10) if lines else ""), warnings)
 
 
 def export_records(records, fmt):

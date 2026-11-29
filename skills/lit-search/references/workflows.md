@@ -241,3 +241,13 @@ paperId,title,year,decision,reason,decided_at
 | IDEAS / SSRN 站点直抓不到 | **当前状态：不可用**——IDEAS 改为 JS 渲染，SSRN 走 Cloudflare 人机校验（详见 `references/econ-sources.md`） | 改用 NBER API + Crossref(ISSN) + `ssrn`（OpenAlex/Crossref 索引）；确需官网内容时走浏览器自动化 |
 | PubMed 检索为 0 | 主题不在库内，或 MeSH/字段标签写错 | 去掉字段标签试裸词；确认学科是否属于生物医学 |
 | CORE 报缺 key | `CORE_API_KEY` 未配置 | 该渠道当前不可用；改用 Unpaywall / PMC |
+
+## 16. 标题定位的置信度处理
+
+当只知道标题、不知 DOI 时，用 `litsearch.py match --title "..." --limit N` 取候选；该接口只返回候选列表，不直接给匹配可信度。
+
+- 候选首位与用户描述不一致时不要直接采信：先看题名、年份、venue 是否与用户描述一致。
+- 候选之间难分（题名/年份/venue 相近）时视为低置信度，用 `crossref --title` / `--author` 再查一次 DOI 交叉核对。
+- 低置信度时把候选清单交回用户确认；不要默默选第一条，也不要编造 DOI 或 venue。
+- 区分「按标题定位到条目」与「检索命中」：前者是后续检索的入口，不计入召回量统计。
+- 定位完成后把确定的 DOI 交给后续流程；本步骤不下载全文、不改写记录。

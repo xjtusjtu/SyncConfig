@@ -16,6 +16,50 @@ SKILL.md 只给"什么时候用哪条"；这里放具体的差别、实测数字
 
 细节文件：`references/s2-rest.md`、`references/asta-mcp.md`、`references/crossref.md`、`references/pubmed-pmc.md`、`references/openalex.md`、`references/preprints.md`、`references/oa-fulltext.md`、`references/nber.md`、`references/econ-sources.md`、`references/journal-identifiers.md`、`references/opencitations.md`。
 
+## 跨库标识符格式
+
+| 标识符 | 格式 | 示例 | 用在 |
+|---|---|---|---|
+| DOI | `10.xxxx/xxxxx` | `10.1038/nature12373` | 所有通道；`crossref --doi`、`idconv` |
+| PMID | 整数 | `34567890` | PubMed / PMC / S2（`PMID:` 前缀） |
+| PMCID | `PMC` + 数字 | `PMC7029759` | PMC / Europe PMC |
+| arXiv ID | `YYMM.NNNNN`（旧式 `class/YYMMNNN`） | `2103.15348` | arXiv / S2（`ARXIV:` 前缀） |
+| OpenAlex ID | `W` + 数字 | `W2741809807` | OpenAlex |
+| S2 paperId | 40 位十六进制 | `649def34...` | S2 API |
+| ORCID | `0000-XXXX-XXXX-XXXX` | `0000-0001-6187-6610` | OpenAlex / Crossref 作者字段 |
+| ISSN | `XXXX-XXXX` | `0028-0836` | Crossref 期刊检索 / `econ` ISSN 种子表 |
+
+带前缀的 ID 可直接传给 S2：`DOI:...` / `PMID:...` / `ARXIV:...` / `CorpusId:...` / `URL:...`；OpenAlex 接受 `doi:` / `pmid:` 前缀。PMID ↔ PMCID ↔ DOI 用 `litsearch.py idconv` 互转。
+
+## 按意图组合渠道
+
+| 需求 | 组合 |
+|---|---|
+| 一篇论文的全部信息（题录+引文+OA） | `crossref --doi` → `opencitations --direction citations/references` → `unpaywall` |
+| 全面文献检索 | S2 bulk（布尔穷举）→ OpenAlex 补覆盖 → Crossref 核对 DOI |
+| 找到并阅读一篇论文 | 检索定位 → `unpaywall` 查 OA → `pmc --sections` / arXiv HTML 读正文；PDF 需批准下载 |
+| 预印本与正式版对应 | `arxiv` / `biorxiv` → `crossref --doi` 查 `relation` 字段 |
+| 作者概览与引用指标 | Asta 作者工具 或 S2 作者端点 → OpenAlex 补 |
+
+跨库查询时各通道并行发起（遵守各自限速），结果统一落 JSONL 后走 `dedup`（DOI → paperId → 标题+年份）。
+
+## 各 API 限速总表
+
+| API | 限速 | 超限行为 |
+|---|---|---|
+| S2 | 个人 key 1 req/s；匿名共享池更不稳 | **429 即停**（默认不重试） |
+| Asta | 有额度/速率限制，批量前先小样本试 | 见 `references/asta-mcp.md` |
+| Crossref | 匿名约 5 req/s；带 `mailto` 进礼貌池约 10 req/s | 降速 |
+| NCBI（PubMed/PMC） | 无 key 3 req/s；有 `NCBI_API_KEY` 10 req/s | **429 即停** |
+| arXiv | 1 请求 / 3 秒 | 遇 429 立即停止；换代理出口或改走 OpenAlex |
+| OpenAlex | 建议配 `OPENALEX_API_KEY`；匿名限速较紧 | **429 即停** |
+| bioRxiv / medRxiv | 无公开严格限制 | 保守节流 |
+| Unpaywall | 需真实邮箱 | 遇 429 立即停止 |
+| CORE | 多 key 轮流分摊；401/403 换 key | **429 仍立即停止**，不靠换 key 绕过 |
+| NBER | 官方未公布；脚本约 1 req/s 节流 | 降速重试 |
+| OpenCitations | 免 key，无明确限速 | 保守节流 |
+
+各渠道出现的 429 一律按 SKILL.md「五条硬性约束」第 1 条处理：默认立即停止，不以等待后重试作为常规策略。
 
 ## S2 与 Asta 的匹配机制差异（会影响召回）
 
@@ -43,8 +87,7 @@ SKILL.md 只给"什么时候用哪条"；这里放具体的差别、实测数字
 | 生物医学主题检索 | `pubmed --query '... [MeSH Terms]'` | 可选 |
 | 跨学科题录 + OA 状态 | `openalex --query ...` | 可选 |
 | 谁引用了这篇 / 它引用了谁 | `opencitations --direction citations/references` | **不需要** |
-| 主题相近但未必互相引用 | `openalex --related`；Asta 语义检索；S2 recommendations |
- **不需要** |
+| 主题相近但未必互相引用 | `openalex --related`；Asta 语义检索；S2 recommendations | **不需要** |
 | 要读正文 | `pmc --sections`（免费）或 Unpaywall/CORE（需批准下载） | 视渠道 |
 
 S2 **没有 key 也能用**（匿名共享池），只是限流概率高，适合冒烟测试与零星查询。
@@ -62,12 +105,14 @@ S2 **没有 key 也能用**（匿名共享池），只是限流概率高，适�
 
 ## 外部同类 skill 与工具（本机 / 其他机器常见）
 
-本 skill 现已内置上述常用库，**常规文献检索不再需要看其它 skill**。下列工具仅在超出本 skill 范围（读全文、PRISMA 筛选、问答、写作）时才需要：
+本 skill 现已内置上述常用库，**常规文献检索不再需要看其它 skill**。下列工具仅在超出本 skill 范围（读全文、PRISMA 筛选、问答、写作）时才需要。
+
+`citation-management` 的 BibTeX 条目规范已并入 `references/formats.md` 第「BibTeX 核验」节，但**只在用户明确要求 BibTeX 时执行**；其余功能（Google Scholar 抓取、引文校验）仍不纳入。`academic-literature-search` 的 GB/T `[EB/OL]` 类别已记入 `references/formats.md`（脚本类型推断未实现，需人工标注）；它的 PubMed MCP 路径与本 skill 的 E-utilities 重合。`paper-fetch` 的标题低置信度处理已并入 `references/workflows.md` 第 16 节；下载层（含机构订阅、第三方镜像）不纳入。
 
 | 工具 / skill | 何时仍需要它 | 说明 |
 |---|---|---|
-| `citation-management` | 引文格式校验、BibTeX 规范化、Google Scholar 抓取（本 skill 明确不做） | BibTeX 校验 + GS 抓取 |
-| `academic-literature-search` | GB/T 7714 的严格排版校验（本 skill 只做薄导出） | 中文引用格式 |
+| `citation-management` | Google Scholar 抓取、联网引文校验（本 skill 明确不做）；BibTeX 条目核验已并入 `formats.md`（仅用户要 bib 时） | GS 抓取 + 联网校验 |
+| `academic-literature-search` | GB/T 严格排版校验（本 skill 只做薄导出）；`[EB/OL]` 已记入 `formats.md`，脚本未实现自动标注 | 中文引用格式 |
 | `research-lookup` | 实时网页/学术检索（Parallel / Perplexity，非结构化索引） | 需各自 key |
 | `paper-analysis` | 单篇论文的深度阅读与批判（非检索） | 不需要 |
 | ASReview / prismAId | 数千条摘要的 PRISMA 主动学习筛选 | 筛选环节 |

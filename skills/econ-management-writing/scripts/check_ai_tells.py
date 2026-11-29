@@ -9,6 +9,12 @@ judgement: a trained author may legitimately use the same words.
 Findings carry a ``signal`` field: ``strong`` categories justify acting on a
 single sighting, ``weak`` ones need corroboration in the same passage (see
 references/Craft_Anti_AI_Style.md 2.3).
+
+Coverage is partial and the phrase lists are not exhaustive: the rules below
+implement most of the numbered patterns in references/Craft_Anti_AI_Style.md
+2, but the paragraph-level template opener/closer (#6) and the paragraph-level
+triple (#18) have no rule of their own. A clean report therefore means "none of
+the implemented patterns fired", not "no template-like pattern present".
 """
 
 from __future__ import annotations
@@ -37,9 +43,11 @@ CITATION_COMMAND = re.compile(
 	r"\\(?:cite[A-Za-z]*|autocite|parencite|textcite|Cite[A-Za-z]*)\*?"
 	r"(?:\s*\[[^\]]*\]){0,2}\s*\{[^{}]*\}"
 )
+# Left boundary excludes ASCII word characters only. Python 3's \w also matches CJK,
+# so (?<![\w]) would drop every number glued to Chinese text (e.g. 提高10%).
 NUMBER = re.compile(
-	r"(?<![\w])[-+−]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
-	r"(?:[eE][-+]?)?(?:\\?%|％)?"
+	r"(?<![A-Za-z0-9_.])[-+−]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
+	r"(?:[eE][-+]?\d+)?(?:\\?%|％)?"
 )
 
 # P0: credibility risks (vague attribution without a source, absolutes, chat residue)
@@ -146,16 +154,35 @@ HEDGE_RE = re.compile(r"(可能|或许|也许|在一定程度上|某种程度上
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 
+ANY_HEADING = re.compile(r"^(#{1,6})\s")
+# Lines that are not running prose: headings, tables, quotes, list items.
+NON_PROSE = re.compile(r"^\s*(?:#{1,6}\s|\||>|[-*+]\s|\d+[.)]\s)")
+
 SENTENCE_SPLIT = re.compile(r"(?<=[。！？!?；;])|(?<=[.])\s+(?=[A-Z])")
 CJK_OPENERS = re.compile(r"^(本文|本研究|我们|该方法|该研究|一方面|首先|其次|最后|此外|然而|因此|同时)")
 
 
+def _blank(match) -> str:
+	"""Replace a protected span while keeping its newlines so line numbers stay valid."""
+	return " " + "\n" * match.group(0).count("\n")
+
+
 def _strip_protected(text: str) -> str:
 	"""Remove code, math and citation commands so they are not scanned."""
-	text = INLINE_CODE.sub(" ", text)
-	text = MATH.sub(" ", text)
-	text = CITATION_COMMAND.sub(" ", text)
+	text = INLINE_CODE.sub(_blank, text)
+	text = MATH.sub(_blank, text)
+	text = CITATION_COMMAND.sub(_blank, text)
 	return text
+
+
+def _sentences(text: str) -> list[str]:
+	return [piece.strip() for piece in SENTENCE_SPLIT.split(text) if piece and piece.strip()]
+
+def _counts(findings: list[dict]) -> dict:
+	counts: dict[str, int] = {}
+	for item in findings:
+		counts[item["priority"]] = counts.get(item["priority"], 0) + 1
+	return counts
 
 
 def _sentence_start(text: str):
@@ -181,8 +208,12 @@ def scan(text: str) -> dict:
 	"""Return findings grouped by priority; positions are line-based."""
 	findings = []
 	lines = text.splitlines()
+	masked = _strip_protected(text).splitlines()
+	if len(masked) < len(lines):
+		masked.extend([""] * (len(lines) - len(masked)))
 	in_code = False
 	in_bibliography = False
+	biblio_level = 0
 
 	for index, raw in enumerate(lines, start=1):
 		if CODE_FENCE.match(raw):
@@ -191,11 +222,20 @@ def scan(text: str) -> dict:
 		if in_code:
 			continue
 		if BIBLIOGRAPHY_HEADING.match(raw):
+			heading = ANY_HEADING.match(raw)
+			# 0 means the reference list was not given a heading level, so any
+			# later heading has to end it
+			biblio_level = len(heading.group(1)) if heading else 0
 			in_bibliography = True
 			continue
 		if in_bibliography:
-			continue
-		line = _strip_protected(raw)
+			heading = ANY_HEADING.match(raw)
+			if heading and (biblio_level == 0 or len(heading.group(1)) <= biblio_level):
+				# a sibling or higher heading ends the reference list; keep scanning
+				in_bibliography = False
+			else:
+				continue
+		line = masked[index - 1] if index <= len(masked) else ""
 		if not line.strip():
 			continue
 
@@ -215,7 +255,9 @@ def scan(text: str) -> dict:
 				r"(显著|全面|有效|重要|新颖|鲁棒|深入|重大)", line):
 			sentence_start = line.rfind("。", 0, match.start()) + 1
 			sentence_end = line.find("。", match.end())
-			sentence = line[sentence_start:sentence_end if sentence_end > 0 else len(line)]
+			sentence = line[
+				sentence_start:sentence_end if sentence_end != -1 else len(line)
+			]
 			if not NUMBER.search(sentence):
 				findings.append({
 					"priority": "P1",
@@ -225,21 +267,47 @@ def scan(text: str) -> dict:
 					"text": match.group(0),
 				})
 
-		# stacked citations inside one sentence
-		cites = CITATION_COMMAND.findall(raw) + re.findall(r"\[\d+\]", raw)
-		if len(cites) >= 3:
-			findings.append({
-				"priority": "P1",
-				"signal": "weak",
-				"category": "堆叠并列引用（同一句 ≥3 处）",
-				"line": index,
-				"text": " ".join(cites)[:60],
-			})
+		# stacked citations inside one sentence; a parenthetical multi-source
+		# group counts once, so a deliberate synthesis is not reported
+		for sentence in _sentences(raw):
+			cites = list(CITATION_COMMAND.finditer(sentence))
+			brackets = list(re.finditer(r"\[\d+\]", sentence))
+			if len(cites) + len(brackets) < 4:
+				continue
+			spans: list[tuple[int, int]] = []
+			for match in sorted(cites + brackets, key=lambda m: m.start()):
+				if not any(match.start() < end and match.end() > start for start, end in spans):
+					spans.append((match.start(), match.end()))
+			if len(spans) >= 3:
+				findings.append({
+					"priority": "P1",
+					"signal": "weak",
+					"category": "堆叠并列引用（同一句 ≥3 组、共 ≥4 处）",
+					"line": index,
+					"text": sentence[:60],
+				})
 
-	# paragraph uniformity
-	paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-	if len(paragraphs) >= 5:
-		lengths = [len(p) for p in paragraphs]
+	# paragraph uniformity, over running prose only: headings, tables, quotes and
+	# list items are excluded so that a structured document is not read as uniform
+	prose_blocks: list[str] = []
+	current_block: list[str] = []
+	skip = False
+	for raw in lines:
+		if CODE_FENCE.match(raw):
+			skip = not skip
+			continue
+		if skip:
+			continue
+		if not raw.strip() or NON_PROSE.match(raw):
+			if current_block:
+				prose_blocks.append("\n".join(current_block))
+				current_block = []
+			continue
+		current_block.append(raw)
+	if current_block:
+		prose_blocks.append("\n".join(current_block))
+	if len(prose_blocks) >= 5:
+		lengths = [len(p) for p in prose_blocks]
 		mean = sum(lengths) / len(lengths)
 		if mean and (max(lengths) - min(lengths)) / mean < 0.5:
 			findings.append({
@@ -247,8 +315,12 @@ def scan(text: str) -> dict:
 				"signal": "weak",
 				"category": "段落长度过于一致",
 				"line": 0,
-				"text": "最长 %d / 最短 %d 字符" % (max(lengths), min(lengths)),
+				"text": "%d 段全部无小标题与列表；最长 %d / 最短 %d 字符"
+					% (len(prose_blocks), max(lengths), min(lengths)),
 			})
+
+	# manuscript paragraphs, used only for the repeated-openings check
+	paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
 
 	# repeated sentence openings
 	for para_no, paragraph in enumerate(paragraphs, start=1):
@@ -270,18 +342,19 @@ def scan(text: str) -> dict:
 				run = 1
 
 	# em dash density
-	dashes = text.count("—")
-	if dashes and len(text) and dashes / (len(text) / 1000.0) > 1:
+	masked_text = "\n".join(masked)
+	dashes = masked_text.count("—")
+	if dashes and masked_text and dashes / (len(masked_text) / 1000.0) > 1:
 		findings.append({
 			"priority": "P2",
 			"signal": "weak",
 			"category": "破折号密度偏高",
 			"line": 0,
-			"text": "每千字 %.1f 个" % (dashes / (len(text) / 1000.0)),
+			"text": "每千字 %.1f 个" % (dashes / (len(masked_text) / 1000.0)),
 		})
 
 	# bold overuse
-	bold = text.count("**") // 2
+	bold = masked_text.count("**") // 2
 	if bold > 4:
 		findings.append({
 			"priority": "P2",
@@ -295,9 +368,9 @@ def scan(text: str) -> dict:
 	# the reader to pause on a claim it just made
 	blocks = []
 	current: list[tuple[int, str]] = []
-	for index, raw in enumerate(lines, start=1):
-		if raw.strip():
-			current.append((index, raw))
+	for index, (raw, line) in enumerate(zip(lines, masked), start=1):
+		if line.strip():
+			current.append((index, line))
 		elif current:
 			blocks.append(current)
 			current = []
@@ -307,7 +380,7 @@ def scan(text: str) -> dict:
 		body = "\n".join(line for _, line in block).strip()
 		if "|" in body or body.startswith("#"):
 			continue
-		sentences = [s for s in SENTENCE_SPLIT.split(body) if s and s.strip()]
+		sentences = _sentences(body)
 		if len(sentences) != 1:
 			continue
 		closer = CLOSER_RE.search(body)
@@ -322,7 +395,9 @@ def scan(text: str) -> dict:
 
 	# stacked qualifiers, decorative headings and dashes used as connectors
 	for index, raw in enumerate(lines, start=1):
-		stripped = _strip_protected(raw)
+		stripped = masked[index - 1] if index <= len(masked) else ""
+		if not stripped.strip():
+			continue
 		hedges = len(HEDGE_RE.findall(stripped))
 		if hedges >= 2:
 			findings.append({
@@ -351,7 +426,7 @@ def scan(text: str) -> dict:
 			})
 
 	# a heading restated by the first line of the section
-	for position, raw in enumerate(lines):
+	for position, (raw, line) in enumerate(zip(lines, masked)):
 		heading = HEADING_RE.match(raw)
 		if not heading:
 			continue
@@ -360,7 +435,7 @@ def scan(text: str) -> dict:
 		if not core:
 			continue
 		token = core.group(0)
-		for follower in lines[position + 1:]:
+		for offset, follower in enumerate(masked[position + 1:], start=position + 2):
 			if not follower.strip():
 				continue
 			if HEADING_RE.match(follower):
@@ -371,14 +446,12 @@ def scan(text: str) -> dict:
 					"priority": "P2",
 					"signal": "weak",
 					"category": "标题后重复首句",
-					"line": position + 1,
+					"line": offset,
 					"text": token,
 				})
 			break
 
-	counts = {}
-	for item in findings:
-		counts[item["priority"]] = counts.get(item["priority"], 0) + 1
+	counts = _counts(findings)
 
 	return {
 		"status": "findings" if findings else "no_findings",
@@ -417,8 +490,21 @@ def main() -> int:
 	if args.priority != "all":
 		result["findings"] = [f for f in result["findings"] if f["priority"] == args.priority]
 		result["status"] = "findings" if result["findings"] else "no_findings"
+		result["counts"] = _counts(result["findings"])
+		if not result["findings"]:
+			result["counts"] = {}
 	print(json.dumps(result, ensure_ascii=False, indent=2))
-	serious = any(f["priority"] in ("P0", "P1") for f in result["findings"])
+	# Only a strong P0/P1 signal justifies a failing exit status: a single weak
+	# hit needs corroboration (see references/Craft_Anti_AI_Style.md 2.3), so two
+	# or more weak P0/P1 hits on the same line (same passage) also count.
+	weak_lines: dict[int, int] = {}
+	for item in result["findings"]:
+		if item["priority"] in ("P0", "P1") and item["signal"] == "weak" and item["line"]:
+			weak_lines[item["line"]] = weak_lines.get(item["line"], 0) + 1
+	serious = any(
+		f["priority"] in ("P0", "P1") and f["signal"] == "strong"
+		for f in result["findings"]
+	) or any(count >= 2 for count in weak_lines.values())
 	return 1 if serious else 0
 
 

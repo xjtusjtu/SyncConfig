@@ -1,6 +1,6 @@
 ---
 name: lit-search
-description: "多通道学术文献检索与证据核验，统一入口：Semantic Scholar REST（带 API key，适合大批量布尔检索、批量水合元数据、引文滚雪球、Datasets 下载）+ Ai2 Asta MCP（语义检索、标题匹配、引用网络、片段级证据）+ Crossref（免 key，DOI 题录与兜底）+ PubMed/PMC（生物医学题录、MeSH、免费全文）+ OpenAlex（跨学科、聚合统计、OA 状态、引文边、相关文献）+ arXiv/bioRxiv/medRxiv（预印本，含 HTML 全文）+ arXiv/LaTeXML HTML 转 Markdown（保留 MathML 公式）+ Unpaywall/CORE（OA 全文，需批准下载）+ NBER 与 SSRN（经济学工作论文）+ OpenCitations（免 key 引用图谱：谁引用了它、它引用了谁）。当用户要求检索/调研文献、做系统综述式检索、批量拉取题录与摘要、追踪引用与互引关系、去重导出 BibTeX/RIS/CSV/Markdown，或提到 Semantic Scholar、S2、Asta、bulk search、PubMed、MeSH、PMC、arXiv、HTML 转 Markdown、OpenAlex、Unpaywall、NBER、SSRN、文献综述、引文网络时使用。"
+description: "多通道学术文献检索与证据核验，统一入口：Semantic Scholar REST（带 API key，适合大批量布尔检索、批量水合元数据、引文滚雪球、Datasets 下载）+ Ai2 Asta MCP（语义检索、标题匹配、引用网络、片段级证据）+ Crossref（免 key，DOI 题录与兜底）+ PubMed/PMC（生物医学题录、MeSH、免费全文）+ OpenAlex（跨学科、聚合统计、OA 状态、引文边、相关文献）+ arXiv/bioRxiv/medRxiv（预印本，含 HTML 全文）+ arXiv/LaTeXML HTML 转 Markdown（保留 MathML 公式）+ Unpaywall/CORE（OA 全文，需批准下载）+ NBER 与 SSRN（经济学工作论文）+ OpenCitations（免 key 引用图谱：谁引用了它、它引用了谁）。当用户要求检索/调研文献、做系统综述式检索、批量拉取题录与摘要、追踪引用与互引关系、去重导出 BibTeX/RIS/CSV/Markdown，或在用户明确要求导出 BibTeX 时核验 .bib 条目字段，或提到 Semantic Scholar、S2、Asta、bulk search、PubMed、MeSH、PMC、arXiv、HTML 转 Markdown、OpenAlex、Unpaywall、NBER、SSRN、文献综述、引文网络时使用。"
 compatibility: opencode
 ---
 
@@ -98,10 +98,15 @@ python scripts/litsearch.py html2md paper.html --out paper.md
 | 主题相近但未必互相引用 | **OpenAlex `--related`**；Asta 语义检索；S2 recommendations |
 | 经济学工作论文 | **NBER**（官方 API）；SSRN 用 `ssrn`（OpenAlex/Crossref 索引） |
 | 经济管理期刊正式论文 | **econ**（Crossref+ISSN 稳定；SSRN/IDEAS 站点直抓不可用） |
+| 按标题定位到具体条目（低置信度按 `references/workflows.md` 第 16 节交叉核对） | **S2 `match`** 或 Asta 标题匹配 |
 | 全库级离线分析 | **S2 Datasets** |
 | 找作者及其论文 | **Asta** 作者工具 |
 
 细节对比（匹配机制差异、各库端点与限制、外部同类 skill 对照）见 `references/channels.md`。
+
+## 跨库速查（标识符、组合查询、限速）
+
+跨库标识符格式、按意图组合渠道的配方、各 API 限速总表见 `references/channels.md` 第 2–4 节。`match`、`export --format bib`、`export --format gbt` 的细则见 `references/formats.md`。
 
 ## 凭据
 
@@ -143,7 +148,7 @@ python scripts/litsearch.py html2md paper.html --out paper.md
 - 给出各 query 命中数、去重前后条数
 - 区分「检索到的」与「筛过后认为相关的」，不要把召回量说成相关文献量
 - 结果为空时先放宽检索式或去掉年份限制，不要直接断言"没有研究"
-- 导出格式（bib/ris/apa/gbt）只是薄导出，格式的严格排版由下游负责
+- 导出格式（bib/ris/apa/gbt）只是薄导出；**只有用户明确要求 BibTeX 时**，按 `references/formats.md` 的核验节对 `.bib` 做字段检查，其余格式与场景不做核验
 
 ## 相关文件
 
@@ -159,6 +164,6 @@ python scripts/litsearch.py html2md paper.html --out paper.md
 - `references/opencitations.md` — 引用图谱通道：前向/后向引用、共被引相似、交叉标识
 - `references/econ-sources.md` — 经济学各渠道状态与站点直抓不可用的排查记录
 - `references/journal-identifiers.md` — 常用刊物的 OpenAlex source id 与 Crossref ISSN
-- `references/formats.md` — bib/ris/apa/gbt 导出规则与边界
+- `references/formats.md` — bib/ris/apa/gbt 导出规则、BibTeX 核验（仅用户要求 bib 时）、GB/T 类型标记（含 `[EB/OL]` 的人工标注边界）
 - `references/workflows.md` — 检索式设计、深度检索协议、影响力度量、筛选矩阵、抽样质检、复现清单
 - `scripts/` — `s2api.py`（S2 客户端）、`litsearch.py`（CLI）、`crossref.py`、`ncbi.py`、`openalex.py`、`preprints.py`、`oa_fulltext.py`、`nber.py`、`econ_sources.py`、`opencitations.py`、`formats.py`、`asta_client.py`（Asta 脚本侧备用通道）、`html2md.py`（arXiv/LaTeXML HTML → Markdown）、`selftest.py`（离线自检，不联网，`python scripts/selftest.py`）

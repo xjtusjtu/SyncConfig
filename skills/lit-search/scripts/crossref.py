@@ -85,6 +85,7 @@ def normalize(item, source="crossref"):
         "abstract": (item.get("abstract") or "").strip(),
         "url": url,
         "publisher": item.get("publisher") or "",
+        "publisherLocation": item.get("publisher-location") or "",
         "referenceCount": item.get("reference-count") or 0,
         "_meta": {"source": source},
     }

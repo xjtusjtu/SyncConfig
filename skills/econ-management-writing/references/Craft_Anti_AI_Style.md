@@ -9,7 +9,7 @@
 - 目标：每一句都能被核查；每个形容词都能换成可验证的主张；每段都有自己的逻辑角色。
 - **不是**目标：压低任何检测工具的分数。检测器只统计文体特征，与学术质量无关；本 skill 不承诺分数，也不接受"先降分再说"的委托。
 - 与 SKILL.md 第 3 节一致：去除空泛与模板化表达，**不以规避 AI 检测为优化目标**；保留作者有定义的术语和声音。
-- 冲突时以本 skill 其它规范为准：[证据与保护规则](Con_Evidence_Integrity.md)（不得为"具体"而编数字）、[局部修改](Prc_Local_Editing.md)（不循环换词）、[读者视角表达](Craft_Reader_Facing_Expression.md)（步骤可读）、[写作约定文件](Con_Manuscript_Conventions.md)（术语以约定为准）。
+- 冲突时以本 skill 其它规范为准：[证据与保护规则](Con_Evidence_Integrity.md)（不得为"具体"而编数字）、[局部修改](Prc_Local_Editing.md) 第 1 节（不循环换词）、[读者视角表达](Craft_Reader_Facing_Expression.md)（步骤可读）、[写作约定文件](Con_Manuscript_Conventions.md)（术语以约定为准）。
 
 ## 1. 为什么要放在起草阶段
 
@@ -103,8 +103,8 @@
 
 ## 4. 英文特有的两点
 
-- **否定排比**："This is not just X, it's Y"／"这不仅仅是 X，更是 Y"：全文最多一处，且必须承担论证作用；多数情况改成直接陈述。
-- **成簇才算信号**：单个 `crucial`／`robust` 可能正常；同一段出现两个以上才需要检查。**Tier 1 词表**（delve、tapestry、realm、beacon、testament to、game-changer、utilize、pivotal、meticulous、seamless、holistic、actionable、impactful、unpack、ever-evolving、at its core、deep dive）无论是否成簇都应复核。
+- **否定排比**："This is not just X, it's Y"／"这不仅仅是 X，更是 Y"：不作为推荐写法；多数情况改成直接陈述，仅在否定纠正读者确实持有的误解、或两半都带信息时保留，保留时须承担论证作用。
+- **成簇才算信号**：单个 `crucial`／`robust` 可能正常；同一段出现两个以上才需要检查。**Tier 1 词表**（delve、tapestry、realm、beacon、testament to、game-changer、utilize、pivotal、meticulous、seamless、holistic、actionable、impactful、unpack、ever-evolving、at its core、deep dive）按下文 2.3 归为弱信号：出现一处先核对语境，同一段出现多处才动手。
 
 作者声音在英文经管论文里是允许的：`we`、明确的判断、作者声音与语气一致即可；不为"显得自然"插入与内容无关的俏皮话或第一人称。
 
@@ -154,6 +154,12 @@ python scripts/check_ai_tells.py manuscript.md
 
 输出 JSON，列出命中位置、类别与优先级（P0 可信度风险／P1 明显模板信号／P2 风格打磨）。它只报信号：同一句话在作者笔下可能完全正当，逐条判断，不追求清零；跳过代码块、公式、引用命令与参考文献表。
 
+读结果时注意三点。
+
+- **覆盖不全**：脚本实现的只是第 2–2.1 节清单中的一部分；#6 模板化段落的固定开头与"未来可期"式收尾、#18 段落级三连没有对应规则，需人工看。报告干净只表示"已实现的规则没有命中"，不表示没有模板痕迹。
+- **退出码不是门禁**：只有强信号（见 2.3）命中、或同一行出现两个及以上弱 P0/P1 信号时，脚本才返回 1；单条弱信号返回 0，因为它本身不构成证据。把退出码当 CI 门禁会与 2.3 的判定规则冲突。
+- **表格与列表不参与段落统计**：段落长度一致、同构句首两项只统计连续散文段；带小标题与列表的文档不会被读成"每段等长"。
+
 ### 6.1 何时不要动
 
 - **引文、书名、术语、专名、代码**中出现被监控的词不动；讨论这些词本身的段落也不动；
@@ -165,7 +171,7 @@ python scripts/check_ai_tells.py manuscript.md
 
 ## 7. 不要做的事
 
-- 不要为躲检测随机替换同义词（与 [局部修改](Prc_Local_Editing.md) 的"不循环换词"同向），也不要给同一构念换多个近义词；
+- 不要为躲检测随机替换同义词（与 [局部修改](Prc_Local_Editing.md) 第 1 节的"不循环换词"同向），也不要给同一构念换多个近义词；
 - 不要把学术语言改成口语，也不要插入无关的第一人称与感叹；
 - 不要为了"具体"补造数字、引用或结果——具体只能来自已有材料，缺口应标为待补；
 - 不要在正文里反复插入防御性限定来制造"谨慎"观感（与 SKILL.md 第 3 节冲突，以那条为准）；

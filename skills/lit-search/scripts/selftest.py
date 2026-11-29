@@ -87,6 +87,27 @@ gbt4, warns4 = formats.to_gbt([rec_missing])
 check("gbt 缺字段产生告警", len(warns4) >= 2, warns4)
 check("gbt 缺字段不编造", "DOI" not in gbt4, gbt4)
 
+rec_conf = dict(rec_en, publicationTypes=["Conference"], venue="ICLR", pages="1-10")
+gbt_c, _ = formats.to_gbt([rec_conf])
+check("gbt 会议用 [C]//", "[C]//ICLR" in gbt_c, gbt_c)
+check("gbt 会议带页码", "2020: 1-10" in gbt_c, gbt_c)
+rec_book = {"title": "Marketing Theory", "year": "2019", "venue": "",
+            "publisher": "Sage", "publisherLocation": "London",
+            "authors": [{"name": "Jane Doe"}], "publicationTypes": ["Book"]}
+gbt_m, warn_m = formats.to_gbt([rec_book])
+check("gbt 专著出版地: 出版者", "London: Sage" in gbt_m, gbt_m)
+check("gbt 专著有出版地不告警", not warn_m, warn_m)
+rec_diss = {"title": "广告效果研究", "year": "2021", "venue": "复旦大学",
+            "publisherLocation": "上海", "authors": [{"name": "张三"}],
+            "publicationTypes": ["Dissertation"]}
+gbt_d, warn_d = formats.to_gbt([rec_diss])
+check("gbt 学位论文所在地: 授予单位", "上海: 复旦大学" in gbt_d, gbt_d)
+check("gbt 学位论文有所在地不告警", not warn_d, warn_d)
+rec_noplace = dict(rec_book)
+rec_noplace.pop("publisherLocation")
+gbt_np, warn_np = formats.to_gbt([rec_noplace])
+check("gbt 缺出版地只告警不编造", any("出版地" in w for w in warn_np), warn_np)
+
 print("[5] openalex 摘要还原与规范化")
 idx = {"delivery": [0], "sales": [1], "intensity": [2]}
 check("倒排索引还原", openalex._restore_abstract(idx) == "delivery sales intensity")

@@ -26,7 +26,7 @@
 
 - **理论+方法型**优先：理论名称、核心构念、方法名称、学科领域词，便于被理论或方法论综述检索到。
 - 议题检索型用于主要面向同一子领域读者的情形。
-- 一般 5～8 个。期刊要求提供英文对照时一并给出；中文刊物附英文摘要时，英文关键词与中文关键词应对应。
+- 数量与选取标准见 [标题、摘要与关键词](Sec_Abstract_Title_Keywords.md) 第 5 节。期刊要求提供英文对照时一并给出；中文刊物附英文摘要时，英文关键词与中文关键词应对应。
 - 不要在关键词中写入未在正文讨论范围的理论或方法。
 
 ## 5. 引用与著录
@@ -69,23 +69,84 @@
 
 ## 7. 行文
 
-英文行文规则见 [局部修改](Prc_Local_Editing.md) 中的「双语表达」一节。综述与摘要中额外注意：
+行文的通用判断依据（搭配、术语一致、主动／被动、时态、不循环换词）见 [局部修改](Prc_Local_Editing.md) 第 1 节「双语表达」，此处不重复。只在英文稿里额外注意两点：
 
-- 使用学科习惯的准确搭配，不用看似高级但搭配错误的动词。
-- 不为避免重复给同一构念换多个近义词——这在英文里会被读成不同概念。
-- 按表达功能选择主动或被动，不为"显得客观"全篇被动。
-- 不人为插入不规则句式来"显得像人写的"。句子长短短长交替是自然结果，不是目标。
+- 不为避免重复给同一构念换多个近义词：这在英文里会被读成不同概念，不只是文风问题。
+- 不人为插入不规则句式来"显得像人写的"；句子长短交替是自然结果，不是目标。全篇被动同样不等于客观，按表达功能选择。
+
+以下 7.1–7.4 是英文独有的语言层细则，中文稿不适用。它们都是**默认值**：目标刊 author guidelines 或学科惯例明确时从之，并记入 [期刊政策记录](Jnl_Policy_Record.md)。
+
+### 7.1 时态：给判断依据，不做统一化改造
+
+英文时态先传达时间含义，其次才服从节的惯例。
+
+| 时态 | 用于 | 例 |
+|---|---|---|
+| 现在时 | 既成事实与一般真理；本文得出的结论；指称图表 | "These findings suggest..."、"Figure 1 shows..." |
+| 过去时 | 本次完成的具体操作；本文与他人已完成的具体发现 | "We collected..."、"Smith et al. (2022) found..." |
+| 现在完成时 | 有现实相关性的近期进展；领域的背景积累 | "Several approaches have been proposed..." |
+
+各节的常见分布（**示例性参考，不是必检项**）：摘要-背景现在时或现在完成时、摘要-方法与结果过去时、摘要-结论现在时；引言-背景按事实用现在时、按既有研究用现在完成时；方法过去时；结果过去时；讨论-本文发现过去时、讨论-解释现在时、讨论-前人工作两可。
+
+**适用范围**：这张表用来判断**同类陈述在不同节里前后不一致**（同一操作在方法节用过去时、结果节用现在时）时以哪一边为准。它**不构成统一化要求**——[读者视角表达](Craft_Reader_Facing_Expression.md) 第 1 节「人称与时态跟随作者既有选择」继续有效；作者全篇统一使用一种时态且读得通时，不按本表改造。
+
+### 7.2 冗余短语与名词化
+
+| 冗长 | 直接 |
+|---|---|
+| due to the fact that | because |
+| in order to | to |
+| it is important to note that | （删） |
+| a total of 50 firms | 50 firms |
+| has been shown to be | is |
+| in the event that | if |
+| at the present time | now／currently |
+| conduct an investigation into | investigate |
+| make an assessment of | assess |
+| give consideration to | consider |
+| provide information about | inform |
+
+压的是**没有信息增量的词**，不是把长句一律改短。每个成分都承担信息时（如完整交代数据来源与处理流程），保留原句。经管稿里最常见的名词化是 "conduct／make／perform + 抽象名词"，把动作还原为动词即可。
+
+### 7.3 拟人化
+
+把人的意图、愿望、讲述动作加到非人对象上，是英文里最容易被审稿人标出的问题之一，也常被当成"客观化"的反效果。
+
+| 拟人化 | 改法 |
+|---|---|
+| The study wanted to examine... | We aimed to examine...／The study examined... |
+| The data suggest they want... | The data suggest that... |
+| Table 1 tells us... | Table 1 shows... |
+| This paper will prove... | This paper demonstrates... |
+
+判断依据：主语若是**人**（作者）或**研究行为**，用第一人称或 "the study／analysis"；主语若是**材料**（表、图、数据、模型），谓语限于 "show／indicate／suggest／reveal" 一类，不带意图、愿望、说服。
+
+### 7.4 易混词
+
+| 易混 | 用法 |
+|---|---|
+| affect / effect | affect 动词=影响；effect 名词=结果；effect 动词=带来 |
+| among / between | among=三者及以上；between=两者 |
+| fewer / less | fewer 可数；less 不可数 |
+| continual / continuous | continual=反复发生；continuous=不间断 |
+| imply / infer | imply 是发出暗示；infer 是接收方推断 |
+| parameter / variable | parameter 是总体参数；variable 是观测到的变量 |
+| principal / principle | principal=主要的；principle=原则 |
+| i.e. / e.g. | i.e.=即（重述）；e.g.=例如（举例） |
+| that / which | that 引导限制性从句；which 引导非限制性从句 |
+| **significant** | **只用于统计显著**；要表达"重要"写 substantial／economically meaningful |
+| data 单复数 | data 作复数（data are）、datum 作单数 |
+
+**significant** 一条在经管稿里尤其要紧：把 "significant" 用于"重大影响"会与统计检验混淆，而读者会立刻追问 p 值与标准误。
 
 ## 8. 排版规格（仅记录，不生成文件）
 
-本 skill **不生成 .docx 或任何排版文件**。以下规格只作为核对清单，供作者在自行排版或交给排版工具时参考：
+本 skill **不生成 .docx 或任何排版文件**，也不把任何具体数值当作经管期刊的要求——数值来自生医／自然科学模板，只作英文初稿常见默认值的示例：
 
-- 正文 Times New Roman 12pt，双倍行距，首行缩进 0.75cm。
-- 中文字体回退：正文宋体，标题黑体。
-- 参考文献悬挂缩进 1.27cm。
-- 页边距上下左右各 1 英寸。
+- 正文 Times New Roman 12pt，双倍行距，首行缩进 0.75cm；参考文献悬挂缩进 1.27cm；页边距各 1 英寸。这些是英文初稿的通行默认，**不是**任何一本经管期刊的规定。
+- 字体回退另议：英文稿件若含中文字符（中文摘要、作者信息、附录原文），回退字体按该刊中文排版惯例或投稿系统要求确定，不与英文正文字体混排。本文件不设中文回退字体（宋体／黑体等）的默认值。
 
-这些是投稿初稿的常见要求，正式投稿时按该刊 author guidelines 覆盖。排版交付由作者或其他工具完成，不在本 skill 的工作范围内。
+正式投稿时一律按该刊 author guidelines 覆盖，并记入 [期刊政策记录](Jnl_Policy_Record.md)。排版交付由作者或其他工具完成，不在本 skill 的工作范围内。
 
 ## 9. 适配时的优先顺序
 
