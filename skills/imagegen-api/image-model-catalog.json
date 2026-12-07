@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "catalog_id": "image-model-candidates",
+  "source": {
+    "provider": "CPA (user-supplied listing provenance)",
+    "endpoint": "https://cpa.xiaobu996.cc.cd/v1/models",
+    "type": "user-supplied model listing",
+    "provided_on": "2026-10-01",
+    "retrieved_by_skill_author": false,
+    "note": "The endpoint was not queried again after Cloudflare returned 403 Error 1010. Entries below were extracted from the user's supplied listing; compatibility with any provider's image endpoints has not been live-tested.",
+    "normalization": "For entries in the supplied listing formatted as route-prefix/model-id, retain only the substring after the first slash; deduplicate by the resulting model ID."
+  },
+  "api": {
+    "generation_path": "/images/generations",
+    "edit_path": "/images/edits",
+    "compatibility_note": "OpenAI-compatible Image API request shape is assumed; each provider model's support for these paths and parameters is unverified."
+  },
+  "classification": {
+    "scope": "Dedicated image-model candidates for the Image API",
+    "rule": "Include IDs whose concrete model ID contains 'image'. Mainline text/reasoning model IDs are not classified as dedicated Image API models; Responses API image_generation support is a separate capability."
+  },
+  "default_model": "gpt-image-2",
+  "models": [
+    {
+      "id": "gpt-image-2",
+      "family": "gpt-image",
+      "listed_by_user": true,
+      "default": true,
+      "compatibility": "unverified against selected provider"
+    },
+    {
+      "id": "gpt-image-2.5",
+      "family": "gpt-image",
+      "listed_by_user": true,
+      "default": false,
+      "compatibility": "unverified against selected provider"
+    },
+    {
+      "id": "gpt-image-2.5-flare",
+      "family": "gpt-image",
+      "listed_by_user": true,
+      "default": false,
+      "compatibility": "unverified against selected provider"
+    },
+    {
+      "id": "gpt-image-2.5-sunburst",
+      "family": "gpt-image",
+      "listed_by_user": true,
+      "default": false,
+      "compatibility": "unverified against selected provider"
+    },
+    {
+      "id": "agnes-image-2.5-flash",
+      "family": "provider-specific image candidate",
+      "listed_by_user": true,
+      "default": false,
+      "compatibility": "unverified against selected provider"
+    }
+  ]
+}

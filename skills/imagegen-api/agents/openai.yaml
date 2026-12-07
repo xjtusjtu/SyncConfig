@@ -1,0 +1,6 @@
+interface:
+  display_name: "Image API"
+  short_description: "Opt-in image generation through OpenAI-compatible providers"
+  default_prompt: "Use $imagegen-api with the selected OpenAI-compatible image provider."
+policy:
+  allow_implicit_invocation: false
