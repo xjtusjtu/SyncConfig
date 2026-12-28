@@ -71,6 +71,16 @@ cover_a~f → toc_a/b → cols-2/3/rows-* → cols2_* + list-cols-2 (+ fglass) �
 - **列表样式与分栏正交**：`cols2_ol_sq` / `cols2_ol_ci` / `cols2_ul_sq` / `cols2_ul_ci` 只定义列表长什么样（有序列表方形 / 圆形序号块，无序列表小色块），**默认单列自上而下**；`list-cols-2` 负责拆成两栏（`column-count`，先填满左列 1–3 / 4–6）。两者组合 = 两栏列表，只写 `cols2_*` = 普通单列
 - `navbar` 只做顶部导航条（`header` 内写 `***左标题***　**当前**　*其他*`），**正文部分与普通页完全一致**，可与 `cols-2-64` / `cols2_*` / `list-cols-2` / `th_fill` 等任意组合；不再对正文元素加 `margin-top` 偏移
 - `gallery`：**长廊容器**（div 类，非 section 类）—— img / Mermaid / iframe / video 横排成一条，超出宽度横向滚动；图片尺寸由作者用 `![w:600]` 控制，标题与说明写在容器外
+- Mermaid 图：横向宽图用 `scrollbox-x`（见 Showcase）；需要整张纵向图缩进单页时，在直接位于 slide 下的 Mermaid 容器加 `mermaid-fit`，不要把图包进其他 div：
+   ```markdown
+   <div class="mermaid mermaid-fit">
+   %%{init: {"flowchart": {"useMaxWidth": true, "rankSpacing": 12, "nodeSpacing": 18, "diagramPadding": 8}}}%%
+   flowchart TB
+         A["研究工作台<br/>新建研究任务"] --> B["待入库<br/>验收通过 → 预览差异<br/>→ 写入业务表"]
+         B --> C[("业务表<br/>PostgreSQL<br/>MongoDB · ArchiveBox")]
+   </div>
+   ```
+   `mermaid-fit` 是 Marp_basic 的 opt-in 类，仅影响该图：容器在 slide flex 布局中占据可用空间并裁切溢出；内部 SVG 以 `object-fit: contain` 同时受宽高约束，静态显示效果与 hold-to-peek 放大态一致。`useMaxWidth: true` 允许 Mermaid 按可用宽度生成图；通过 `<br/>` 主动拆分长节点 / 边标签，避免文字超出节点边界。对刻意保留原始宽度的宽图，不加 `mermaid-fit`，改用 `scrollbox-x`。
 - Left image + right text → `cols-2` + `limg` + `rdiv`
 - Old `info` → use `cover_a`
 - Transition slide → `trans`
@@ -133,6 +143,7 @@ cover_a~f → toc_a/b → cols-2/3/rows-* → cols2_* + list-cols-2 (+ fglass) �
 | Want the old quote look | Add `<!-- _class: quote_mark -->` to that slide |
 | Filled table header | Add `<!-- _class: th_fill -->` to that slide |
 | HTML layouts broken | Confirm `markdown.marp.enableHtml: true` |
+| Tall Mermaid diagram exceeds a slide | Add `class="mermaid mermaid-fit"` to a direct-child Mermaid block; set `useMaxWidth: true` and add `<br/>` in long labels. For a deliberately wide diagram, use `scrollbox-x` instead |
 | `<!-- fit -->` heading not auto-scaling | Keep `fittingHeader` in the theme's `@auto-scaling` metadata (`@auto-scaling fittingHeader, math, code`); omitting it silently disables `<!-- fit -->` |
 | 封面色块比标题窄/宽，或标题溢出右边缘 | 封面 `h1`/`h2` 用 `width: 100%` + 水平 `padding` 时**必须**加 `box-sizing: border-box`，否则按 content-box 计算会超出 1280px |
 | 封面 h1/h2 两个色块之间有细白线 | 两个相邻背景盒在缩放渲染下有亚像素缝；给下面那个加 `margin-top: calc(-1 * var(--cover-seam))` |

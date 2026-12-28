@@ -177,7 +177,7 @@ flowchart LR
 <script>mermaid.initialize({ startOnLoad: true });</script>
 ```
 
-Theme extensions may add scroll containers or sizing options for wide diagrams.
+The Marp theme family bundled with this skill provides `mermaid-fit` for fitting a tall diagram on one slide and `scrollbox-x` for keeping a wide diagram scrollable. Check the active theme's [companion documentation](#theme-extensions) and the [Showcase](showcase/Marp_Basic%20Showcase.md) for complete examples. Use explicit `<br/>` breaks in long labels as needed.
 
 **Emoji**: never put emoji inside Mermaid labels — Marp Core replaces them with twemoji `<img alt="🧑" …/>` before Mermaid parses, and the `alt="…"` quotes terminate `["…"]` strings → `Syntax error in text`. Use plain text (see vault doc `P_Marp for VS Code.md`).
 

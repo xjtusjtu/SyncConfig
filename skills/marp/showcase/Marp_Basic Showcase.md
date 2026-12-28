@@ -161,6 +161,7 @@ section / div / img 常用 class 一览；检索 `<!-- AGENT: layout=` 可定位
 | `limg` / `mimg` / `rimg` / `timg` / `bimg` | div | 图片面板（自动居中） |
 | `.div` | div | `fixedtitleB` 正文区 |
 | `scrollbox` / `scrollbox-x` / `scrollbox-y` | div | 双向 / 横 / 纵滚动 |
+| `mermaid-fit` | div | 与 `mermaid` 同用，纵向流程图等比缩放至单页 |
 | `gallery` | div | 长廊：img / Mermaid / iframe 横排成一条 + 容器横滚 |
 | `alt` 以 `C` 结尾 | img | 块级居中 |
 
@@ -1003,6 +1004,29 @@ flowchart LR
 
 ---
 
+<!-- AGENT: layout=mermaid-fit | Mermaid 纵向流程图单页适配 -->
+<!-- _footer: "" -->
+
+## Mermaid 纵向流程图：单页适配
+
+`mermaid-fit` 加在幻灯片直属的 Mermaid 容器上，不套 `scrollbox` 或分栏。复制到别的演示稿时，需开启 HTML，并在文末保留一份 Mermaid 初始化脚本（见本稿末尾）。
+
+<div class="mermaid mermaid-fit">
+%%{init: {"flowchart": {"useMaxWidth": true, "rankSpacing": 12, "nodeSpacing": 18, "diagramPadding": 8}}}%%
+flowchart TB
+  A["填写申请<br/>说明申请事项"] --> B["提交申请<br/>附上所需材料"]
+  B --> C["登记申请<br/>生成受理编号"]
+  C --> D["初步检查<br/>核对必填信息与附件"]
+  D --> E["审核申请<br/>核对是否符合要求"]
+  E --> F{"审核通过？"}
+  F -->|通过| G["批准申请"]
+  F -->|需补充| H["退回申请<br/>补齐材料后重新提交"]
+  H --> B
+  G --> I["通知申请人<br/>流程结束"]
+</div>
+
+---
+
 <!-- AGENT: layout=scrollbox-table-rules | scrollbox 内表格行为 -->
 <!-- _footer: "" -->
 
@@ -1155,9 +1179,9 @@ scroll 不生效时检查内容高度与 `scrollbox-y` 在 slide 内的顺序。
 </div>
 
 <!-- Put this script at the end of Markdown file. -->
-<script type="module">
-import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+<script src="https://unpkg.com/mermaid@11.15.0/dist/mermaid.min.js"></script>
+<script>
 mermaid.initialize({ startOnLoad: true });
-window.addEventListener('vscode.markdown.updateContent', function() { mermaid.init() });
+window.addEventListener('vscode.markdown.updateContent', () => mermaid.run());
 </script>
  
